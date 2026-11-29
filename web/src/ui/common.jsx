@@ -27,7 +27,7 @@ export function Words({ as: Tag = 'h2', className, text }) {
 
 export function logoSrc() {
   const l = G.look.active();
-  return l && G.look.IMG.test(l.logo || '') ? l.logo : 'assets/logo-emblem.svg';
+  return l && G.look.IMG.test(l.logo || '') ? l.logo : 'assets/logo-emblem.svg?v=2';
 }
 
 export function PageHero({ title, crumb, lead, badge = true }) {

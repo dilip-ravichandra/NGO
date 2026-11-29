@@ -148,7 +148,7 @@ export default function Chat() {
       <button type="button" className="chat-launcher-btn" id="chatLauncher" aria-label="Open chat" title={t('chat.title')} onClick={() => setOpen(!open)}>💬</button>
       <div className={'chat-window' + (open ? ' open' : '')} id="chatWindow" role="dialog" aria-label={t('chat.title')}>
         <div className="chat-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src="assets/logo-emblem.svg" alt="" width="30" height="30" style={{ width: 30, height: 30, borderRadius: '50%', background: '#fff' }} /><div><div style={{ fontWeight: 700, fontSize: '.88rem' }}>{t('chat.title')}</div><div style={{ fontSize: '.68rem', opacity: 0.85 }}>{'● ' + t('chat.sub')}</div></div></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src="assets/logo-emblem.svg?v=2" alt="" width="30" height="30" style={{ width: 30, height: 30, borderRadius: '50%', background: '#fff' }} /><div><div style={{ fontWeight: 700, fontSize: '.88rem' }}>{t('chat.title')}</div><div style={{ fontSize: '.68rem', opacity: 0.85 }}>{'● ' + t('chat.sub')}</div></div></div>
           <button type="button" id="closeChat" aria-label="Close" onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.3rem', cursor: 'pointer' }}>×</button>
         </div>
         <div className="chat-messages" id="chatMessages" ref={box}>

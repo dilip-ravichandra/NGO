@@ -188,7 +188,7 @@ export default function Auth({ route }) {
     <section className="auth-stage">
       {Array.from({ length: 14 }, (_, i) => <span key={i} className="leaf" style={{ left: ((i * 7.3) % 100) + '%', animationDuration: (9 + (i % 6) * 2) + 's', animationDelay: -(i * 1.7) + 's', fontSize: (1 + (i % 3) * 0.5) + 'rem' }}>{['🍃', '🌿', '🍀'][i % 3]}</span>)}
       <div className="auth-card" ref={first}>
-        <img className="auth-logo" src="assets/logo-emblem.svg" alt="Green India Gokul Foundation emblem" />
+        <img className="auth-logo" src="assets/logo-emblem.svg?v=2" alt="Green India Gokul Foundation emblem" />
         <h2 id="authTitle">{TITLES[pane][0]}</h2><p className="sub" id="authSub">{TITLES[pane][1]}</p>
         <div className={'auth-tabs' + (main === 'signup' ? ' signup' : '')} style={pane === 'forgot' ? { display: 'none' } : undefined}>
           <span className="glider" />

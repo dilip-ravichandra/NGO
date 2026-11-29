@@ -67,7 +67,7 @@
 
   async function draw(d) {
     const o = G.ORG, s = G.DB.settings(), a = await assets();
-    const [logo, stamp, signature] = await Promise.all([load(a.logo || 'assets/logo-emblem-512.png'), load(a.stamp), load(a.signature)]);
+    const [logo, stamp, signature] = await Promise.all([load(a.logo || 'assets/logo-emblem-512.png?v=2'), load(a.stamp), load(a.signature)]);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
