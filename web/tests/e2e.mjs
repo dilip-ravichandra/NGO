@@ -483,17 +483,17 @@ await test('contact numbers and banking name copy exactly, on desktop and phone'
     await reset();
     await t.load('#contact');
     await t.run(() => { window.copied = []; navigator.clipboard.writeText = (v) => { copied.push(v); return Promise.resolve(); }; });
-    for (const v of ['9483563647', '9483563847', 'Green India at SBI']) {
+    for (const v of ['9483563847', 'Green India at SBI']) {
       await t.click(`#main [data-copy="${v}"]`);
       await toastSays('Copied successfully!');
     }
-    assert.deepEqual(await t.run(() => copied), ['9483563647', '9483563847', 'Green India at SBI']);
-    assert.ok(await t.run(() => document.querySelectorAll('.site-footer [data-copy]').length >= 3));
+    assert.deepEqual(await t.run(() => copied), ['9483563847', 'Green India at SBI']);
+    assert.ok(await t.run(() => document.querySelectorAll('.site-footer [data-copy]').length >= 2));
   }
   await t.size(1366, 800);
-  assert.ok(await t.run(() => ['+919483563647', '+919483563847'].every((n) => document.querySelector('a[href="tel:' + n + '"]'))), 'both numbers can be called');
+  assert.ok(await t.run(() => !!document.querySelector('a[href="tel:+919483563847"]')), 'the number can be called');
   assert.ok(await t.run(() => document.querySelectorAll('a[href="tel:+919483563847"]').length > 0));
-  assert.ok(!(await text()).includes('93412'), 'old numbers gone');
+  assert.ok(!(await text()).includes('93412') && !(await text()).includes('9483563647'), 'removed numbers gone');
 });
 
 await test('home opens on the meadow banner; the second slide shows the cow photograph large', async () => {
@@ -620,13 +620,24 @@ await test('articles: search, open one, share the address', async () => {
 await test('awareness videos: every article has one in English and Kannada; it plays, pauses and switches', async () => {
   await reset();
   await t.load('#awareness');
-  assert.equal(await t.run(() => [...document.querySelectorAll('.art-card')].filter((c) => c.textContent.includes('🎬')).length), 8);
+  assert.equal(await t.run(() => [...document.querySelectorAll('.art-card')].filter((c) => c.textContent.includes('🎬')).length), 15);
+  assert.equal(await t.run(() => document.querySelectorAll('.art-card').length), 15, 'no article without a video');
   const info = await t.run(() => Object.entries(window.GIGF.awarenessScripts).map(([id, s]) => {
     const seconds = (lines) => lines.reduce((n, l) => n + 2 + Array.from(l[2]).length / 11, 0);   // slow reading pace
     return { id, known: !!window.GIGF.DB.get('articles', id), same: s.en.length === s.kn.length, kn: s.kn.every((l) => /[ಀ-೿]/.test(l[2])), longest: Math.round(Math.max(seconds(s.en), seconds(s.kn))) };
   }));
-  assert.equal(info.length, 8);
+  assert.equal(info.length, 15);
   info.forEach((x) => assert.ok(x.known && x.same && x.kn && x.longest <= 180, JSON.stringify(x)));
+  // recorded voices: whatever is listed must be complete and present
+  const sound = await t.run(async () => {
+    const G = window.GIGF, bad = [];
+    for (const [id, byLang] of Object.entries(G.awarenessAudio)) for (const [lang, files] of Object.entries(byLang)) {
+      if (files.length !== G.awarenessScripts[id][lang].length) bad.push(id + ' ' + lang + ' incomplete');
+      for (const f of files) { const r = await fetch(f, { method: 'HEAD' }); if (!r.ok) bad.push('missing ' + f); }
+    }
+    return bad;
+  });
+  assert.deepEqual(sound, []);
   // every line has something on screen, and each picture, film and drawing really exists
   const missing = await t.run(async () => {
     const G = window.GIGF, bad = [];
@@ -655,9 +666,12 @@ await test('awareness videos: every article has one in English and Kannada; it p
   await t.load('#article?a=only-one-earth');
   await has('Gowri: Namaste!', '.av-caption');
   assert.equal(await t.run(() => document.querySelectorAll('.av-person').length), 2);
+  await t.run(() => { window.GIGF.awarenessAudio = {}; });   // the rest checks the fallback for a video without recordings
   await t.run(() => { window.speechSynthesis.getVoices = () => []; });   // a device without a suitable voice
   await t.click('[data-do=play]');
   await t.until(() => document.querySelector('.av').classList.contains('playing') && document.querySelector('.av-side.talking'));
+  // the characters act and something moves over the picture
+  assert.ok(await t.run(() => [...document.querySelectorAll('.av-side')].every((s) => getComputedStyle(s.querySelector('.av-pose-' + s.dataset.act)).display !== 'none') && document.querySelectorAll('.av-fx i').length >= 5), 'gestures and effects');
   await t.until(() => Number(document.querySelector('.av').dataset.line) >= 1, [], 15000);
   await t.click('[data-do=play]');
   const stopped = await t.run(() => document.querySelector('.av').dataset.line);

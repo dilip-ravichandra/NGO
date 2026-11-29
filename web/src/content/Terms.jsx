@@ -16,6 +16,6 @@ export default function TermsText() {
 <h3>{"Changes"}</h3>
 <p>{"We may update these terms. The version on this page applies."}</p>
 <h3>{"Contact"}</h3>
-<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone 9483563647 / 9483563847."}</p>
+<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone 9483563847."}</p>
   </article>);
 }

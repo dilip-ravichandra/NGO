@@ -15,7 +15,24 @@
   const FILM1 = 'assets/gallery/gallery_video1.mp4', FILM2 = 'assets/gallery/gallery_video2.mp4';
   const WOMEN = 'assets/prog_women.jpg', PLATE = 'assets/balanced_plate.jpg';   // WOMEN is the programme's own picture
 
+  const OURS = 'assets/blog/responsibility.jpg', SMOG = 'assets/blog/pollution.jpg', COWS = 'assets/gau_cow_sunrise.jpg', CALF = 'assets/gau_cow_calf.jpg';
+  const HABITS = 'assets/prog_habits.jpg', VALUES = 'assets/prog_human_values.jpg';
+
   G.awarenessScenes = {
+    'environment-our-responsibility': [pic(OURS, 50, 45, 1, 1.15), pic(TEAM, 50, 42), pic(MEADOW, 88, 30, 1.4, 1.9), draw('smog'), draw('water'),
+      pic(PLANTING, 45, 60), film(FILM1), draw('sapling')],
+    'air-pollution-strategies': [pic(SMOG, 50, 50, 1.05, 1.3), draw('smog'), pic(SMOG, 70, 40, 1.4, 1.1), draw('cough'), draw('body', 'lungs'),
+      draw('meeting'), draw('cycle'), pic(MEADOW, 60, 50, 1.2, 1)],
+    'cow-protection-awareness': [pic(COWS, 50, 50, 1, 1.18), draw('stray'), draw('shelter'), pic(CALF, 50, 50, 1.1, 1.3), draw('bag'),
+      draw('vet'), draw('shelter'), pic(COWS, 55, 55, 1.4, 1.05)],
+    'community-development-awareness': [pic(TEAM, 50, 42), draw('meeting'), pic(PAIR, 48, 60, 1.05, 1.3), draw('clean'), draw('bins'),
+      draw('elder'), draw('meeting'), pic(TEAM, 50, 42, 1.3, 1)],
+    'healthy-lifestyle-awareness': [pic(HABITS, 50, 50, 1, 1.12), pic(HABITS, 14, 18, 1.9, 2.2), draw('run'), draw('sleep'), pic(HABITS, 74, 18, 1.8, 2.1),
+      pic(HABITS, 66, 86, 2.2, 2.6), draw('talk'), draw('doctor')],
+    'human-values-awareness': [pic(VALUES, 66, 45, 1, 1.2), draw('talk'), draw('elder'), draw('scale'), draw('tasks'),
+      pic(VALUES, 66, 84, 1.8, 2.2), draw('child'), pic(VALUES, 60, 50, 1.4, 1)],
+    'couples-stress-awareness': [draw('together'), draw('phoneoff'), draw('talk'), draw('talk'), draw('chores'),
+      draw('together'), draw('meeting'), draw('doctor')],
     'only-one-earth': [pic(MEADOW, 70, 55, 1, 1.15), pic(MEADOW, 88, 30, 1.4, 2.1), draw('smog'), draw('cough'), draw('water'),
       pic(MEADOW, 82, 65, 1.3, 2), pic(PAIR, 50, 62, 1, 1.35), film(FILM1), pic(MEADOW, 60, 50, 1.3, 1)],
     'air-pollution-health': [draw('smog'), draw('body'), draw('body', 'head'), draw('cough'), draw('body', 'lungs'),
@@ -103,6 +120,59 @@
       ${person(450, 100, '#be185d', arm('M-18 56L-58 70L-92 66', 'd-turn'), 1.1)}${person(540, 108, '#7c3aed', '', 1.02)}
       <g>${Array.from({ length: 4 }, (_, i) => `<g class="d-coin" style="animation-delay:${i * 0.5}s"><circle cx="340" cy="166" r="15" fill="#facc15" stroke="#a16207" stroke-width="3"/><text x="340" y="173" text-anchor="middle" font-size="18" font-weight="800" fill="#713f12">₹</text></g>`).join('')}</g>`
   };
+
+  /* ---------- more drawings ---------- */
+  const back = (sky, ground) => `<rect x="-600" y="-600" width="1840" height="900" fill="${sky}"/><rect x="-600" y="262" width="1840" height="600" fill="${ground}"/>`;
+  const sun = '<circle cx="560" cy="52" r="30" fill="#fde047"/>';
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-60" width="16" height="60" fill="#7c4a1e"/><circle cy="-86" r="42" fill="#2f8f3a"/><circle cx="-28" cy="-68" r="26" fill="#3aa34a"/><circle cx="28" cy="-68" r="26" fill="#277a31"/></g>`;
+  const cow = (x, y, s, graze) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="d-wag" d="M-62-52q-22 20-14 52" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-40-8v44M-18-8v44M26-8v44M46-8v44" stroke="#c9a27a" stroke-width="13" stroke-linecap="round"/><ellipse cy="-34" rx="66" ry="36" fill="#e8cfae"/><path d="M-6-68q26-20 38 4z" fill="#d8b690"/>
+    <g class="${graze ? 'd-graze' : ''}"><path d="M44-52l34-18 18 36-30 16z" fill="#e8cfae"/><ellipse cx="86" cy="-48" rx="28" ry="23" fill="#e8cfae"/><ellipse cx="102" cy="-38" rx="14" ry="11" fill="#b98f68"/>
+    <path d="M72-68q-10-18 4-24M96-68q12-16 0-26" stroke="#6b4a2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="84" cy="-54" r="3.4" fill="#1c1917"/></g></g>`;
+  const bubble = (x, y, text, cls) => `<g class="${cls || 'd-yes'}"><rect x="${x}" y="${y}" width="84" height="52" rx="18" fill="#fff"/><path d="M${x + 26} ${y + 50}l-6 18 24-18z" fill="#fff"/><text x="${x + 42}" y="${y + 36}" text-anchor="middle" font-size="26">${text}</text></g>`;
+  Object.assign(DRAWINGS, {
+    sapling: () => `${back('#dbeafe', '#8d6a45')}${sun}<g class="d-grow"><path d="M320 262v-96" stroke="#3f7d2a" stroke-width="9" stroke-linecap="round"/><path d="M320 196q-52-4-58-44q50-6 58 44zM320 180q52-6 58-48q-50-4-58 48zM320 168q-22-34 0-62q22 28 0 62z" fill="#4caf3d"/></g>
+      ${person(190, 100, '#0f766e', arm('M18 56L58 90L96 112', 'd-turn'), 1.05)}${person(450, 100, '#be185d', arm('M-18 56L-58 84L-88 110', 'd-turn'), 1.05)}`,
+    cycle: () => `${back('#e0f2fe', '#9ca3af')}${sun}<g class="d-scroll">${[80, 240, 400, 560, 720].map((x) => tree(x, 262, 0.9)).join('')}</g>
+      <g class="d-run"><g fill="none" stroke="#1f2937" stroke-width="7"><circle cx="262" cy="238" r="30"/><circle cx="378" cy="238" r="30"/></g><path d="M262 238l40-50h52l24 50M302 188l22 50h-62M354 188l-6-18h18" stroke="#dc2626" stroke-width="7" fill="none" stroke-linejoin="round"/>
+      <path d="M306 184l8-52 34 22 16 6M308 182l30 24-14 32" stroke="#0369a1" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="318" cy="112" r="19" fill="#d99a6c"/></g>`,
+    stray: () => `${back('#e5e7eb', '#78716c')}<g class="d-walk">${cow(360, 226, 1.1)}</g><g fill="#cbd5e1" stroke="#94a3b8" stroke-width="3"><path d="M120 262q-6-34 24-34t24 34z"/><path d="M480 262q-4-26 20-26t20 26z"/></g>`,
+    shelter: () => `${back('#fef3c7', '#a3825a')}${sun}<path d="M120 112l200-70 200 70v16H120z" fill="#a0522d"/><path d="M140 128v134M500 128v134M320 128v50" stroke="#7c4a1e" stroke-width="10"/>
+      ${cow(250, 226, 0.92, true)}<path d="M360 262q8-52 34-34q10-34 34-6q26-18 30 40z" fill="#d9a521"/><path d="M468 232h68l-8 30h-52z" fill="#475569"/><ellipse cx="502" cy="234" rx="30" ry="6" fill="#38bdf8"/>
+      ${person(560, 108, '#15803d', arm('M-18 56L-58 82L-90 96', 'd-turn'), 1)}`,
+    vet: () => `${back('#dbeafe', '#a8a29e')}${cow(250, 224, 1.15)}<rect x="204" y="176" width="40" height="14" rx="4" fill="#fff" stroke="#cbd5e1"/>
+      ${person(450, 100, '#ffffff', arm('M-18 56L-60 78L-100 76', 'd-turn') + '<path d="M-10 44q10 34 20 0" stroke="#334155" stroke-width="4" fill="none"/>', 1.15)}
+      <g class="d-yes"><rect x="508" y="40" width="70" height="70" rx="14" fill="#fff"/><path d="M530 49h26v13h13v26h-13v13h-26V88h-13V62h13z" fill="#dc2626"/></g>`,
+    meeting: () => `${back('#ecfdf5', '#c2a878')}${sun}${tree(80, 262, 1.15)}${tree(570, 262, 0.95)}${person(200, 108, '#0369a1', arm('M18 56L50 70L66 40', 'd-turn'), 1)}${person(280, 130, '#be185d', '', 0.92)}${person(370, 130, '#b45309', '', 0.92)}${person(450, 108, '#7c3aed', arm('M-18 56L-50 78L-78 70', 'd-turn'), 1)}
+      ${bubble(214, 22, '💡')}${bubble(372, 40, '👍')}`,
+    clean: () => `${back('#e0f2fe', '#a3825a')}${sun}<ellipse cx="330" cy="262" rx="190" ry="34" fill="#38bdf8"/><g class="d-drift" fill="#9ca3af"><rect x="250" y="248" width="18" height="12" rx="3"/><circle cx="330" cy="258" r="8"/></g>
+      ${person(110, 100, '#15803d', arm('M18 56L60 78L100 100') + '<g class="d-sweep"><path d="M96 96l78 54" stroke="#7c4a1e" stroke-width="7"/><path d="M164 132q38 10 26 40q-30 2-40-20z" fill="none" stroke="#334155" stroke-width="4"/></g>', 1.05)}
+      ${person(530, 100, '#b45309', arm('M-18 56L-52 90L-62 124', 'd-turn'), 1.05)}<path d="M446 232h40l-6 34h-28z" fill="#16a34a"/>`,
+    elder: () => `${back('#fff1f2', '#cbb59a')}${sun}${person(250, 112, '#64748b', arm('M18 56L40 90L44 128') + '<path d="M44 128v30" stroke="#7c4a1e" stroke-width="7" stroke-linecap="round"/><path d="M-22 6q22-22 44 0q-22-10-44 0z" fill="#e5e7eb"/>', 1.02)}
+      <g class="d-walk">${person(420, 100, '#0f766e', arm('M-18 56L-56 76L-92 84', 'd-turn') + arm('M18 56L34 100'), 1.08)}<path d="M444 208h40l6 46h-52z" fill="#f59e0b"/></g>${bubble(140, 36, '😊')}`,
+    run: () => `${back('#dbeafe', '#86b36a')}${sun}<g class="d-scroll">${[60, 220, 380, 540, 700].map((x) => tree(x, 262, 0.8)).join('')}</g>
+      <g class="d-run"><path d="M320 150l-10 50M310 200l-40 22-26 36M310 200l44 18 6 44" stroke="#1e3a5f" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M322 150l-12 48" stroke="#2563eb" stroke-width="34" stroke-linecap="round"/>
+      ${arm('M322 158L286 176L270 150')}${arm('M322 158L356 180L384 160')}<circle cx="334" cy="122" r="22" fill="#d99a6c"/><path d="M312 118q4-26 26-24t20 22q-14-12-46 2z" fill="#26150d"/></g>`,
+    sleep: () => `${back('#312e81', '#4c3b6e')}<circle cx="540" cy="60" r="30" fill="#fef9c3"/><circle cx="554" cy="52" r="26" fill="#312e81"/><rect x="150" y="206" width="340" height="46" rx="12" fill="#7c4a1e"/><rect x="160" y="190" width="322" height="30" rx="14" fill="#e5e7eb"/>
+      <rect x="172" y="174" width="70" height="26" rx="13" fill="#fff"/><circle cx="222" cy="170" r="22" fill="#d99a6c"/><path d="M202 164q6-24 30-18t12 18q-18-12-42 0z" fill="#26150d"/><path d="M214 172q5 4 10 0M232 172q4 3 8 0" stroke="#1c1917" stroke-width="2.4" fill="none"/><path d="M244 168q90-34 232 10v26H244z" fill="#6366f1"/>
+      ${[0, 1, 2].map((i) => `<text class="d-zzz" style="animation-delay:${i * 0.8}s" x="${250 + i * 8}" y="140" font-size="${24 + i * 8}" font-weight="800" fill="#e0e7ff">z</text>`).join('')}`,
+    talk: () => `${back('#fef9c3', '#d6bf94')}<rect x="190" y="212" width="260" height="14" rx="6" fill="#92400e"/><path d="M214 226v36M426 226v36" stroke="#92400e" stroke-width="10"/>
+      ${person(180, 100, '#0369a1', arm('M18 56L52 92L84 100', 'd-turn'), 1.05)}${person(460, 100, '#be185d', arm('M-18 56L-52 92L-84 100'), 1.05)}${bubble(206, 34, '💬')}${bubble(350, 52, '👂')}<path d="M300 190h40v22h-40z" fill="#fff"/>`,
+    together: () => `${back('#ffe4e6', '#a7c58f')}${sun}${tree(90, 262, 1.1)}${tree(560, 262, 1)}<g class="d-walk">${person(300, 102, '#be185d', arm('M18 56L38 94L52 108'), 1.05)}${person(402, 100, '#0369a1', arm('M-18 56L-38 94L-50 108'), 1.08)}</g>
+      <g class="d-yes"><path d="M328 76q-34-22-22-42q12-16 22 2q12-18 24-2q10 20-24 42z" fill="#e11d48"/></g>`,
+    phoneoff: () => `${back('#f1f5f9', '#cbd5e1')}${person(150, 100, '#0369a1', arm('M18 56L56 84L96 90', 'd-turn'), 1.05)}${person(490, 100, '#be185d', arm('M-18 56L-56 84L-96 90', 'd-turn'), 1.05)}
+      <g class="d-no"><rect x="284" y="104" width="72" height="130" rx="14" fill="#334155"/><rect x="292" y="118" width="56" height="96" rx="4" fill="#94a3b8"/></g><g class="d-yes"><circle cx="320" cy="168" r="62" fill="none" stroke="#dc2626" stroke-width="13"/><path d="M277 125l86 86" stroke="#dc2626" stroke-width="13"/></g>`,
+    chores: () => `${back('#ecfeff', '#d6bf94')}${person(190, 100, '#0369a1', arm('M18 56L46 84L66 100') + '<g class="d-sweep"><path d="M62 92l24 66" stroke="#7c4a1e" stroke-width="7"/><path d="M72 152h34l8 18H66z" fill="#d9a521"/></g>', 1.08)}
+      <rect x="380" y="196" width="150" height="66" fill="#94a3b8"/><rect x="396" y="186" width="118" height="14" rx="5" fill="#e2e8f0"/>${person(560, 100, '#be185d', arm('M-18 56L-56 76L-86 74', 'd-turn'), 1.05)}<circle class="d-yes" cx="452" cy="176" r="20" fill="#fff" stroke="#64748b" stroke-width="4"/>
+      ${[0, 1, 2].map((i) => `<circle class="d-breath" style="animation-delay:${i * 0.4}s" cx="${430 + i * 14}" cy="${150 - i * 10}" r="${5 + i}" fill="#bae6fd"/>`).join('')}`,
+    scale: () => `${back('#fefce8', '#d6bf94')}<path d="M320 90v168M270 262h100" stroke="#92400e" stroke-width="10" stroke-linecap="round"/><g class="d-tip"><path d="M200 90h240" stroke="#92400e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M200 90l-34 62M200 90l34 62M440 90l-34 62M440 90l34 62" stroke="#78716c" stroke-width="3"/><path d="M156 150q44 34 88 0zM396 150q44 34 88 0z" fill="#b45309"/><text x="200" y="146" text-anchor="middle" font-size="30">🗣️</text><text x="440" y="146" text-anchor="middle" font-size="30">✔️</text></g>
+      ${person(96, 100, '#15803d', arm('M18 56L52 76L78 62', 'd-turn'), 1.05)}`,
+    tasks: () => `${back('#ecfdf5', '#cbd5e1')}<rect x="236" y="34" width="190" height="220" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="5"/><rect x="298" y="22" width="66" height="26" rx="8" fill="#64748b"/>
+      ${[0, 1, 2, 3].map((i) => `<rect x="256" y="${76 + i * 42}" width="26" height="26" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/><path class="d-tick" style="animation-delay:${0.4 + i * 0.7}s" d="M261 ${89 + i * 42}l7 8 13-16" stroke="#15803d" stroke-width="5" fill="none"/><path d="M296 ${89 + i * 42}h106" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/>`).join('')}
+      ${person(140, 100, '#0369a1', arm('M18 56L58 70L100 64', 'd-turn'), 1.1)}${person(520, 100, '#be185d', arm('M18 56L34 96') + arm('M-18 56L-46 40L-40 10', 'd-turn'), 1.05)}`,
+    child: () => `${back('#fef3c7', '#b7c98f')}${sun}${tree(90, 262, 1.1)}${person(270, 90, '#15803d', arm('M18 56L56 80L92 92', 'd-turn'), 1.2)}${person(406, 158, '#f59e0b', arm('M-18 56L-46 40', 'd-turn'), 0.66)}<g class="d-yes"><rect x="352" y="150" width="30" height="22" rx="4" fill="#60a5fa"/></g>${bubble(430, 70, '👀')}`
+  });
 
   /** the drawing for a scene, as SVG text built only from the fixed parts above */
   G.awarenessDrawing = (scene) => (DRAWINGS[scene.draw] ? `<svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DRAWINGS[scene.draw](scene.part)}</svg>` : '');

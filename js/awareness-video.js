@@ -7,11 +7,53 @@
   const G = window.GIGF;
   const NAMES = { g: { en: 'Gowri', kn: 'ಗೌರಿ' }, a: { en: 'Arjun', kn: 'ಅರ್ಜುನ್' } };
   const LABEL = {
-    en: { watch: 'Watch the video', play: '▶ Play', pause: '⏸ Pause', again: '↺ Start again', device: 'Voices from your device.', files: 'Recorded voices.', silent: 'Your device has no English voice, so the words are shown on screen.' },
-    kn: { watch: 'ವೀಡಿಯೊ ನೋಡಿ', play: '▶ ಪ್ಲೇ', pause: '⏸ ನಿಲ್ಲಿಸಿ', again: '↺ ಮತ್ತೆ ಆರಂಭಿಸಿ', device: 'ನಿಮ್ಮ ಸಾಧನದ ಧ್ವನಿ.', files: 'ದಾಖಲಿಸಿದ ಧ್ವನಿ.', silent: 'ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ; ಮಾತುಗಳನ್ನು ಪರದೆಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.' }
+    en: { watch: 'Watch the video', play: '▶ Play', pause: '⏸ Pause', again: '↺ Start again', device: 'Voices from your device.', files: 'Computer-generated voices.', silent: 'Your device has no English voice, so the words are shown on screen.' },
+    kn: { watch: 'ವೀಡಿಯೊ ನೋಡಿ', play: '▶ ಪ್ಲೇ', pause: '⏸ ನಿಲ್ಲಿಸಿ', again: '↺ ಮತ್ತೆ ಆರಂಭಿಸಿ', device: 'ನಿಮ್ಮ ಸಾಧನದ ಧ್ವನಿ.', files: 'ಕಂಪ್ಯೂಟರ್ ರಚಿತ ಧ್ವನಿ.', silent: 'ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ; ಮಾತುಗಳನ್ನು ಪರದೆಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.' }
   };
 
   /* ---------- the two characters ---------- */
+  // shoulder -> elbow -> hand, for the arm away from the middle ('out') and the arm towards it ('in'); drawn for the left-hand character
+  const POSES = {
+    rest: [[38, 166, 42, 198], [122, 166, 118, 198]],
+    wave: [[38, 166, 42, 198], [142, 124, 142, 82]],
+    namaste: [[44, 172, 75, 150], [116, 172, 85, 150]],
+    point: [[38, 166, 42, 198], [136, 140, 164, 116]],
+    think: [[66, 178, 104, 172], [120, 166, 96, 108]],
+    cheer: [[20, 114, 14, 72], [140, 114, 146, 72]],
+    open: [[34, 168, 12, 150], [126, 168, 150, 148]]
+  };
+  const limb = (side, [ex, ey, hx, hy], sleeve) => {
+    const sx = side === 'out' ? 52 : 108;
+    return `<path d="M${sx} 132L${ex} ${ey}" stroke="${sleeve}" stroke-width="19" stroke-linecap="round" fill="none"/><g class="av-fore av-fore-${side}" style="transform-origin:${ex}px ${ey}px"><path d="M${ex} ${ey}L${hx} ${hy}" stroke="#d89b6c" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="${hx}" cy="${hy}" r="8.5" fill="#e0a878"/></g>`;
+  };
+  const arms = (woman) => `<g ${woman ? '' : 'transform="translate(160 0) scale(-1 1)"'}>${Object.entries(POSES).map(([name, [o, i]]) => `<g class="av-pose av-pose-${name}">${limb('out', o, woman ? '#166534' : '#c2410c')}${limb('in', i, woman ? '#166534' : '#c2410c')}</g>`).join('')}</g>`;
+
+  /** what each character does while a line is said: [speaker, listener] */
+  function gestures(lines, n) {
+    const [, icon, text] = lines[n], last = n === lines.length - 1;
+    const starts = (list) => list.some((e) => icon.startsWith(e));
+    if (n === 0 && /Namaste|ನಮಸ್ಕಾರ/.test(text)) return ['namaste', 'namaste'];
+    if (n === 0 && starts(['👋'])) return ['wave', 'wave'];
+    if (/[?？]\s*$/.test(text)) return ['think', 'rest'];
+    if (last) return ['cheer', 'cheer'];
+    if (starts(['🤝', '🌟', '🎉', '✅', '🙋', '🕊'])) return ['cheer', 'rest'];
+    if (starts(['🌍', '🌳', '🌱', '💧', '🏭', '🏦', '🌾', '🛖', '🏘', '♻', '🥗', '🛍', '🔬', '🏙'])) return ['point', 'rest'];
+    return [n % 2 ? 'open' : 'point', n % 3 ? 'rest' : 'think'];
+  }
+
+  /* ---------- moving effects laid over the scene ---------- */
+  const FX = [['leaves', ['🌳', '🌱', '🌿']], ['haze', ['😷', '🏭', '🚗', '🔬', '🏙', '🚭', '🍟']], ['rain', ['💧', '🚿', '🌊']], ['coins', ['💰', '🏦', '📒']],
+    ['hearts', ['❤', '🤗', '🤲', '💞', '🤝', '👂', '👵', '🧒']], ['sparkles', ['🌟', '✅', '🎉', '🙋', '⚖']], ['birds', ['🌍', '🐄', '🌾', '🛖', '🏘', '👋']], ['night', ['😴', '🌙']]];
+  const COUNT = { leaves: 16, haze: 9, rain: 46, coins: 12, hearts: 11, sparkles: 22, birds: 5, night: 26, motes: 22 };
+  const effectFor = (icon) => (FX.find(([, list]) => list.some((e) => icon.startsWith(e))) || ['motes'])[0];
+  function effects(box, name) {
+    if (box.dataset.fx === name) return;
+    box.dataset.fx = name;
+    box.className = 'av-fx fx-' + name;
+    // spread by simple arithmetic, so every visit looks the same
+    box.innerHTML = '<b class="fx-light"></b>' + Array.from({ length: COUNT[name] }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--y:${(i * 37 + 11) % 100}%;--d:${-((i * 0.73) % 9).toFixed(2)}s;--t:${(5 + ((i * 7) % 50) / 10).toFixed(1)}s;--s:${(0.6 + ((i * 13) % 10) / 12).toFixed(2)}"></i>`).join('');
+  }
+
   const person = (who) => {
     const woman = who === 'g';
     return `<svg class="av-person av-${who}" viewBox="0 0 160 220" aria-hidden="true">
@@ -29,6 +71,7 @@
           <path class="av-smile" d="M68 82q12 10 24 0" stroke="#7c2d12" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <ellipse class="av-mouth" cx="80" cy="85" rx="10" ry="7" fill="#7c2d12"/>
         </g>
+        ${arms(woman)}
       </g></svg>`;
   };
 
@@ -51,11 +94,13 @@
     const script = (G.awarenessScripts || {})[id];
     if (!box || !script) return () => { };
     let lang = G.lang() === 'kn' ? 'kn' : 'en', at = 0, playing = false, timer = 0, audio = null, run = 0;
+    let voice = null;   // one sound element for every line: a phone that allowed it on the tap keeps allowing it
     box.innerHTML = `<section class="av" data-notr aria-label="Awareness video">
       <div class="av-top"><b class="av-title"></b><span class="av-langs"><button type="button" data-lang="en">English</button><button type="button" data-lang="kn">ಕನ್ನಡ</button></span></div>
       <div class="av-stage" role="img" aria-label="Two characters talking about this topic">
         <div class="av-sun" aria-hidden="true"></div><div class="av-hill" aria-hidden="true"></div>
         <div class="av-scene" aria-hidden="true"></div>
+        <div class="av-fx" aria-hidden="true"></div>
         <div class="av-icon" aria-hidden="true"></div>
         <div class="av-side">${person('g')}<span class="av-name"></span></div>
         <div class="av-side">${person('a')}<span class="av-name"></span></div>
@@ -89,6 +134,8 @@
       media.style.setProperty('--from', scene.from);
       media.style.setProperty('--to', tall ? Math.min(scene.to, 1.18) : scene.to);
       media.className = 'av-media';
+      media.style.setProperty('--dx', (at % 2 ? -1.4 : 1.4) + '%');   // the camera drifts as well as zooms
+      media.style.setProperty('--dy', (at % 3 ? -0.8 : 0.8) + '%');
       if (tall) {
         layer.classList.add('tall');
         const back = document.createElement('img'); back.className = 'av-back'; back.alt = ''; back.src = scene.film ? 'assets/gallery/gallery3.jpg' : scene.src; layer.appendChild(back);   // a soft picture fills the sides
@@ -115,7 +162,15 @@
       $('.av-title').textContent = '🎬 ' + words.watch;
       all('.av-langs button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
       all('.av-name').forEach((n, i) => { n.textContent = NAMES[i ? 'a' : 'g'][lang]; });
-      all('.av-side').forEach((s, i) => s.classList.toggle('talking', playing && who === (i ? 'a' : 'g')));
+      const [doing, other] = gestures(lines(), at);
+      all('.av-side').forEach((s, i) => {
+        const mine = who === (i ? 'a' : 'g');
+        s.classList.toggle('talking', playing && mine);
+        s.classList.toggle('listening', playing && !mine);
+        s.classList.toggle('av-left', !i); s.classList.toggle('av-right', !!i);
+        s.dataset.act = mine ? doing : other;
+      });
+      effects($('.av-fx'), effectFor(line[1]));
       $('.av-icon').textContent = line[1];
       $('.av-caption').textContent = NAMES[who][lang] + ': ' + line[2];
       $('.av-caption').lang = lang;
@@ -148,7 +203,9 @@
       };
       const how = mode();
       if (how === 'files') {
-        audio = new Audio(files(id, lang)[at]);
+        voice = voice || new Audio();
+        audio = voice;
+        audio.src = files(id, lang)[at];
         audio.onended = next;
         audio.onerror = () => { timer = setTimeout(next, readingTime(text)); };
         audio.play().catch(() => { timer = setTimeout(next, readingTime(text)); });

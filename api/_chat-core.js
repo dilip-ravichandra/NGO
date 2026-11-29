@@ -10,7 +10,7 @@
 const ORG = {
   name: 'Green India Gokul Foundation',
   address: 'No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru - 560016, Karnataka, India',
-  phones: ['9483563647', '9483563847'],
+  phones: ['9483563847'],
   email: 'greenindiagokulfoundation@gmail.com'
 };
 const LANG_NAME = { en: 'English', kn: 'Kannada (ಕನ್ನಡ)', hi: 'Hindi (हिन्दी)', ta: 'Tamil (தமிழ்)', te: 'Telugu (తెలుగు)', ml: 'Malayalam (മലയാളം)' };

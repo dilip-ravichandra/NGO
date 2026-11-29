@@ -21,6 +21,6 @@ export default function PrivacyText() {
 <h3>{"Your choices"}</h3>
 <p>{"You may ask us to see, correct or delete your information. Some donation records may have to be kept by law. You can clear data stored in your browser from its settings."}</p>
 <h3>{"Contact"}</h3>
-<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone 9483563647 / 9483563847."}</p>
+<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone 9483563847."}</p>
   </article>);
 }

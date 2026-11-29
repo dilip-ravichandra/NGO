@@ -24,7 +24,7 @@
     addressShort: 'Ramamurthy Nagar, Bengaluru – 560016',
     email: 'greenindiagokulfoundation@gmail.com', // TODO(owner): confirm ".com" — the source card was cropped
     // exactly as supplied. A number that is not a 10-digit mobile gets no call or WhatsApp link, only the copy button.
-    phones: ['9483563647', '9483563847'].map((n) => { const ok = /^[6-9]\d{9}$/.test(n); return { display: n, tel: ok ? '+91' + n : '', wa: ok ? '91' + n : '' }; }),
+    phones: ['9483563847'].map((n) => { const ok = /^[6-9]\d{9}$/.test(n); return { display: n, tel: ok ? '+91' + n : '', wa: ok ? '91' + n : '' }; }),
     mapQuery: 'Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru 560016'
   };
   GIGF.ORG.mapEmbed = 'https://www.google.com/maps?q=' + encodeURIComponent(GIGF.ORG.mapQuery) + '&output=embed';
