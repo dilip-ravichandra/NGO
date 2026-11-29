@@ -20,17 +20,17 @@
     name: 'Green India Gokul Foundation',
     nameCaps: 'GREEN INDIA GOKUL FOUNDATION',
     address: 'No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016, Karnataka, India',
+    banking: 'Green India at SBI',   // as supplied by the Foundation; the UPI ID itself is entered in Admin -> Settings once confirmed
     addressShort: 'Ramamurthy Nagar, Bengaluru – 560016',
     email: 'greenindiagokulfoundation@gmail.com', // TODO(owner): confirm ".com" — the source card was cropped
-    phones: [
-      { display: '+91 93412 29667', tel: '+919341229667', wa: '919341229667' },
-      { display: '+91 93531 21523', tel: '+919353121523', wa: '919353121523' }
-    ],
+    // exactly as supplied. A number that is not a 10-digit mobile gets no call or WhatsApp link, only the copy button.
+    phones: ['9483563647', '9483563847'].map((n) => { const ok = /^[6-9]\d{9}$/.test(n); return { display: n, tel: ok ? '+91' + n : '', wa: ok ? '91' + n : '' }; }),
     mapQuery: 'Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru 560016'
   };
   GIGF.ORG.mapEmbed = 'https://www.google.com/maps?q=' + encodeURIComponent(GIGF.ORG.mapQuery) + '&output=embed';
   GIGF.ORG.mapLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(GIGF.ORG.mapQuery);
-  GIGF.ORG.waLink = (text) => 'https://wa.me/' + GIGF.ORG.phones[0].wa + (text ? '?text=' + encodeURIComponent(text) : '');
+  GIGF.ORG.mainPhone = GIGF.ORG.phones.find((p) => p.tel) || GIGF.ORG.phones[0];   // the number used for "call us" and WhatsApp buttons
+  GIGF.ORG.waLink = (text) => 'https://wa.me/' + GIGF.ORG.mainPhone.wa + (text ? '?text=' + encodeURIComponent(text) : '');
 
   /* ---------- tiny helpers ---------- */
   const KEY = 'gigf_db_v2';
@@ -39,6 +39,25 @@
   GIGF.uid = uid;
   GIGF.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   GIGF.inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+  /* ---------- copy buttons: <button data-copy="value"> anywhere on the site ---------- */
+  GIGF.copyText = (value) => {
+    const old = () => {   // phones' older browsers and plain-http pages
+      const t = document.createElement('textarea'); t.value = value; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      (document.querySelector('dialog[open]') || document.body).appendChild(t); t.select();
+      const ok = document.execCommand('copy'); t.remove();
+      if (!ok) throw new Error('copy');
+    };
+    const done = navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(value).catch(old) : new Promise((r) => r(old()));
+    return done.then(() => { GIGF.toast('Copied successfully!', '📋'); return true; }, () => { GIGF.toast('Could not copy. Please select and copy: ' + value, '⚠️'); return false; });
+  };
+  GIGF.copyBtn = (value) => `<button type="button" class="copy-btn" data-copy="${GIGF.esc(value)}" aria-label="Copy ${GIGF.esc(value)}" title="Copy">📋</button>`;
+  /** a phone number: a call link when it is a full mobile number, plain text otherwise; always with a copy button */
+  GIGF.phoneHTML = (p) => `<span class="phone-line">${p.tel ? `<a href="tel:${p.tel}">${p.display}</a>` : `<span>${p.display}</span>`}${GIGF.copyBtn(p.display)}</span>`;
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); GIGF.copyText(b.dataset.copy);
+  });
   GIGF.fmtDate = (d, opts) => new Date(d).toLocaleDateString({ kn: 'kn-IN', hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', ml: 'ml-IN' }[localStorage.getItem('gigf_lang')] || 'en-IN', opts || { day: 'numeric', month: 'short', year: 'numeric' });
 
   /* ---------- seed content ---------- */
@@ -57,7 +76,7 @@
         impact: []
       },
       {
-        id: 'cow', slug: 'cow-protection', icon: '🐮', color: '#8d5b2d', img: 'assets/desi_cow_hd.jpg', active: true, order: 2,
+        id: 'cow', slug: 'cow-protection', icon: '🐮', color: '#8d5b2d', img: 'assets/gau_cow_sunrise.jpg', active: true, order: 2,
         title: T('Cow Protection & Goshala', 'ಗೋ ರಕ್ಷಣೆ ಮತ್ತು ಗೋಶಾಲೆ', 'गौ संरक्षण और गौशाला'),
         tagline: T('Shelter, fodder and care for indigenous cows.', 'ದೇಸಿ ಹಸುಗಳಿಗೆ ಆಶ್ರಯ, ಮೇವು ಮತ್ತು ಆರೈಕೆ.', 'देसी गायों के लिए आश्रय, चारा और देखभाल।'),
         desc: T('Gau-Seva for abandoned, sick and ageing indigenous cows, with support for natural farming that uses cow-based inputs.',
@@ -67,7 +86,7 @@
         impact: []
       },
       {
-        id: 'health', slug: 'yoga-health', icon: '🧘', color: '#dc2626', img: 'assets/hero_yoga_women.jpg', active: true, order: 3,
+        id: 'health', slug: 'yoga-health', icon: '🧘', color: '#dc2626', img: 'assets/hero_yoga_banner.jpg', active: true, order: 3,
         title: T('Yoga, Health & Rural Welfare', 'ಯೋಗ, ಆರೋಗ್ಯ ಮತ್ತು ಗ್ರಾಮೀಣ ಕಲ್ಯಾಣ', 'योग, स्वास्थ्य और ग्रामीण कल्याण'),
         tagline: T('Yoga awareness and preventive health for every community.', 'ಪ್ರತಿ ಸಮುದಾಯಕ್ಕೂ ಯೋಗ ಜಾಗೃತಿ ಮತ್ತು ತಡೆಗಟ್ಟುವ ಆರೋಗ್ಯ.', 'हर समुदाय के लिए योग जागरूकता और निवारक स्वास्थ्य।'),
         desc: T('Yoga awareness sessions, health-checkup camps, nutrition guidance and wellness education for communities that have limited access to care.',
@@ -77,7 +96,7 @@
         impact: []
       },
       {
-        id: 'skill', slug: 'women-youth-skills', icon: '💼', color: '#1e40af', img: 'assets/women_skills.jpg', active: true, order: 4,
+        id: 'skill', slug: 'women-youth-skills', icon: '💼', color: '#1e40af', img: 'assets/prog_women.jpg', active: true, order: 4,
         title: T('Women Empowerment & Skills', 'ಮಹಿಳಾ ಸಬಲೀಕರಣ ಮತ್ತು ಕೌಶಲ್ಯ', 'महिला सशक्तिकरण और कौशल'),
         tagline: T('Skills and livelihoods for women and youth.', 'ಮಹಿಳೆಯರು ಮತ್ತು ಯುವಕರಿಗೆ ಕೌಶಲ್ಯ ಮತ್ತು ಜೀವನೋಪಾಯ.', 'महिलाओं और युवाओं के लिए कौशल और आजीविका।'),
         desc: T('Vocational training, self-help-group support and market linkages so that women and young people can earn with dignity.',
@@ -104,6 +123,36 @@
           'ತ್ಯಾಜ್ಯ ವಿಂಗಡಣೆ, ಪ್ಲಾಸ್ಟಿಕ್ ಮುಕ್ತ ಪರ್ಯಾಯಗಳು, ಗೊಬ್ಬರ, ಮಾಳಿಗೆ ತೋಟ ಮತ್ತು ಮಳೆ ನೀರು ಕೊಯ್ಲು ಕಾರ್ಯಾಗಾರಗಳು.',
           'कचरा पृथक्करण, प्लास्टिक-मुक्त विकल्प, खाद, छत बागवानी और वर्षा जल संचयन पर कार्यशालाएँ।'),
         initiatives: [T('Plastic-free drives', 'ಪ್ಲಾಸ್ಟಿಕ್ ಮುಕ್ತ ಅಭಿಯಾನ', 'प्लास्टिक-मुक्त अभियान'), T('Composting workshops', 'ಗೊಬ್ಬರ ಕಾರ್ಯಾಗಾರ', 'खाद कार्यशाला'), T('Rainwater harvesting', 'ಮಳೆ ನೀರು ಕೊಯ್ಲು', 'वर्षा जल संचयन')],
+        impact: []
+      },
+      {
+        id: 'lifestyle', slug: 'lifestyle-modification', icon: '🥗', color: '#65a30d', img: 'assets/prog_habits.jpg', active: true, order: 7,
+        title: T('Lifestyle Modification Training', 'ಜೀವನಶೈಲಿ ಪರಿವರ್ತನೆ ತರಬೇತಿ', 'जीवनशैली सुधार प्रशिक्षण'),
+        tagline: T('Small daily habits for a healthier body and mind.', 'ಆರೋಗ್ಯಕರ ದೇಹ ಮತ್ತು ಮನಸ್ಸಿಗಾಗಿ ಸಣ್ಣ ದೈನಂದಿನ ಅಭ್ಯಾಸಗಳು.', 'स्वस्थ तन और मन के लिए छोटी दैनिक आदतें।'),
+        desc: T('Guided training that helps people build a healthier way of living: practical awareness about food, sleep and movement, a steady daily routine, positive habits and personal development for physical and mental well-being.',
+          'ಆರೋಗ್ಯಕರ ಜೀವನ ರೂಪಿಸಿಕೊಳ್ಳಲು ನೆರವಾಗುವ ತರಬೇತಿ: ಆಹಾರ, ನಿದ್ರೆ ಮತ್ತು ವ್ಯಾಯಾಮದ ಪ್ರಾಯೋಗಿಕ ಅರಿವು, ಸ್ಥಿರ ದಿನಚರಿ, ಉತ್ತಮ ಅಭ್ಯಾಸಗಳು ಮತ್ತು ದೈಹಿಕ ಹಾಗೂ ಮಾನಸಿಕ ಯೋಗಕ್ಷೇಮಕ್ಕಾಗಿ ವ್ಯಕ್ತಿತ್ವ ವಿಕಸನ.',
+          'स्वस्थ जीवन अपनाने में मदद करने वाला प्रशिक्षण: भोजन, नींद और व्यायाम की व्यावहारिक जानकारी, नियमित दिनचर्या, अच्छी आदतें तथा शारीरिक और मानसिक स्वास्थ्य के लिए व्यक्तित्व विकास।'),
+        initiatives: [T('Healthy lifestyle awareness', 'ಆರೋಗ್ಯಕರ ಜೀವನಶೈಲಿ ಜಾಗೃತಿ', 'स्वस्थ जीवनशैली जागरूकता'), T('Daily routines and positive habits', 'ದಿನಚರಿ ಮತ್ತು ಉತ್ತಮ ಅಭ್ಯಾಸಗಳು', 'दिनचर्या और अच्छी आदतें'), T('Physical and mental well-being', 'ದೈಹಿಕ ಮತ್ತು ಮಾನಸಿಕ ಯೋಗಕ್ಷೇಮ', 'शारीरिक और मानसिक स्वास्थ्य'), T('Personal development', 'ವ್ಯಕ್ತಿತ್ವ ವಿಕಸನ', 'व्यक्तित्व विकास')],
+        impact: []
+      },
+      {
+        id: 'values', slug: 'human-values', icon: '🕊️', color: '#b45309', img: 'assets/prog_human_values.jpg', active: true, order: 8,
+        title: T('Human Values Training', 'ಮಾನವೀಯ ಮೌಲ್ಯಗಳ ತರಬೇತಿ', 'मानवीय मूल्य प्रशिक्षण'),
+        tagline: T('Compassion, respect and responsibility in everyday life.', 'ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ಕರುಣೆ, ಗೌರವ ಮತ್ತು ಜವಾಬ್ದಾರಿ.', 'रोज़मर्रा के जीवन में करुणा, सम्मान और ज़िम्मेदारी।'),
+        desc: T('Sessions that nurture character and conscience: moral and ethical values, kindness, respect for others and social responsibility, so that families, schools and neighbourhoods live in greater harmony.',
+          'ಚಾರಿತ್ರ್ಯ ಮತ್ತು ವಿವೇಕವನ್ನು ಬೆಳೆಸುವ ಅವಧಿಗಳು: ನೈತಿಕ ಮೌಲ್ಯಗಳು, ದಯೆ, ಇತರರಿಗೆ ಗೌರವ ಮತ್ತು ಸಾಮಾಜಿಕ ಜವಾಬ್ದಾರಿ, ಇದರಿಂದ ಕುಟುಂಬ, ಶಾಲೆ ಮತ್ತು ನೆರೆಹೊರೆಗಳಲ್ಲಿ ಸಾಮರಸ್ಯ ಹೆಚ್ಚುತ್ತದೆ.',
+          'चरित्र और विवेक को पोषित करने वाले सत्र: नैतिक मूल्य, दयालुता, दूसरों का सम्मान और सामाजिक ज़िम्मेदारी, ताकि परिवारों, विद्यालयों और मोहल्लों में अधिक सद्भाव रहे।'),
+        initiatives: [T('Moral and ethical values', 'ನೈತಿಕ ಮೌಲ್ಯಗಳು', 'नैतिक मूल्य'), T('Compassion and kindness', 'ಕರುಣೆ ಮತ್ತು ದಯೆ', 'करुणा और दयालुता'), T('Social responsibility and respect', 'ಸಾಮಾಜಿಕ ಜವಾಬ್ದಾರಿ ಮತ್ತು ಗೌರವ', 'सामाजिक ज़िम्मेदारी और सम्मान'), T('Character development and harmony', 'ಚಾರಿತ್ರ್ಯ ನಿರ್ಮಾಣ ಮತ್ತು ಸಾಮರಸ್ಯ', 'चरित्र निर्माण और सद्भाव')],
+        impact: []
+      },
+      {
+        id: 'couples', slug: 'couples-wellbeing', icon: '💞', color: '#be185d', img: 'assets/prog_couples.jpg', active: true, order: 9,
+        title: T('Stress Relief for Couples & Newlyweds', 'ದಂಪತಿಗಳು ಮತ್ತು ನವವಿವಾಹಿತರಿಗೆ ಒತ್ತಡ ನಿವಾರಣೆ', 'दंपतियों और नवविवाहितों के लिए तनाव मुक्ति'),
+        tagline: T('Calmer minds and stronger relationships.', 'ಶಾಂತ ಮನಸ್ಸು ಮತ್ತು ಗಟ್ಟಿಯಾದ ಸಂಬಂಧಗಳು.', 'शांत मन और मज़बूत रिश्ते।'),
+        desc: T('Supportive training sessions for couples, including the newly married: managing stress together, listening and communicating well, emotional well-being, handling disagreements respectfully and building a healthy relationship.',
+          'ನವವಿವಾಹಿತರೂ ಸೇರಿದಂತೆ ದಂಪತಿಗಳಿಗೆ ಬೆಂಬಲ ನೀಡುವ ತರಬೇತಿ: ಒಟ್ಟಾಗಿ ಒತ್ತಡ ನಿರ್ವಹಣೆ, ಉತ್ತಮ ಸಂವಹನ, ಭಾವನಾತ್ಮಕ ಯೋಗಕ್ಷೇಮ, ಭಿನ್ನಾಭಿಪ್ರಾಯಗಳನ್ನು ಗೌರವದಿಂದ ಬಗೆಹರಿಸುವುದು ಮತ್ತು ಆರೋಗ್ಯಕರ ಸಂಬಂಧ ಬೆಳೆಸುವುದು.',
+          'नवविवाहितों सहित दंपतियों के लिए सहयोगी प्रशिक्षण सत्र: साथ मिलकर तनाव प्रबंधन, अच्छा संवाद, भावनात्मक स्वास्थ्य, मतभेदों को सम्मान से सुलझाना और स्वस्थ रिश्ता बनाना।'),
+        initiatives: [T('Stress management sessions', 'ಒತ್ತಡ ನಿರ್ವಹಣಾ ಅವಧಿಗಳು', 'तनाव प्रबंधन सत्र'), T('Communication and mutual understanding', 'ಸಂವಹನ ಮತ್ತು ಪರಸ್ಪರ ತಿಳುವಳಿಕೆ', 'संवाद और आपसी समझ'), T('Handling conflict with care', 'ಭಿನ್ನಾಭಿಪ್ರಾಯಗಳ ನಿರ್ವಹಣೆ', 'मतभेद सुलझाना'), T('Guidance for newly married couples', 'ನವವಿವಾಹಿತರಿಗೆ ಮಾರ್ಗದರ್ಶನ', 'नवविवाहित दंपतियों के लिए मार्गदर्शन')],
         impact: []
       }
     ];
@@ -150,14 +199,44 @@
       A('our-mission-in-action', 'stories', '2026-10-30', 'Why we plant: stories from the field', 'ನಾವು ಗಿಡ ನೆಡುವುದೇಕೆ', 'हम पौधे क्यों लगाते हैं',
         'A plantation morning, seen through volunteers’ eyes.', 'ಸ್ವಯಂಸೇವಕರ ಕಣ್ಣಲ್ಲಿ ಒಂದು ಗಿಡ ನೆಡುವ ಬೆಳಗು.', 'स्वयंसेवकों की नज़र से एक वृक्षारोपण की सुबह।',
         ['Our plantation drives bring neighbours, students and families together on open land to plant native saplings.', 'Planting is only the first step — follow-up watering and protection is what lets a sapling become a tree. Check the Gallery for photos and videos from our recent drive.', 'Want to be part of the next one? Register as a volunteer or check the Events page.']),
-      A('know-your-schemes', 'schemes', '2026-10-22', 'Government health cover you may be eligible for', 'ನೀವು ಅರ್ಹರಾಗಿರಬಹುದಾದ ಸರ್ಕಾರಿ ಆರೋಗ್ಯ ವಿಮೆ', 'सरकारी स्वास्थ्य कवर जिसके आप पात्र हो सकते हैं',
-        'Ayushman Bharat PM-JAY and how to check eligibility.', 'ಆಯುಷ್ಮಾನ್ ಭಾರತ್ PM-JAY ಮತ್ತು ಅರ್ಹತೆ ಪರಿಶೀಲನೆ.', 'आयुष्मान भारत PM-JAY और पात्रता की जाँच।',
-        ['Ayushman Bharat PM-JAY provides health cover of up to ₹5 lakh per family per year for secondary and tertiary hospitalisation at empanelled hospitals, for eligible families.', 'You can check eligibility on the official PM-JAY portal or helpline, or at a Common Service Centre / empanelled hospital Ayushman Mitra desk.', 'Eligibility rules change over time — always verify on the official government website. Our team can help you find the right desk.'])
     ];
 
 
     // --- Environment awareness campaign (from the Foundation's printed awareness brochure) ---
     const AB = (id, tEn, tKn, tHi, sEn, sKn, sHi, bEn, bKn, bHi) => ({ id, slug: id, category: 'environment', date: '2026-11-25', status: 'PUBLISHED', title: T(tEn, tKn, tHi), summary: T(sEn, sKn, sHi), body: { en: bEn, kn: bKn, hi: bHi } });
+    const BROCHURE_LINK = { en: '[Download our awareness brochure (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)', kn: '[ನಮ್ಮ ಜಾಗೃತಿ ಕರಪತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)', hi: '[हमारा जागरूकता पत्रक डाउनलोड करें (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)' };
+    const programmeArticles = [
+      { id: 'cow-protection-awareness', slug: 'cow-protection-awareness', category: 'stories', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/gau_cow_sunrise.jpg',
+        title: T('Caring for our indigenous cows', 'ನಮ್ಮ ದೇಸಿ ಹಸುಗಳ ಆರೈಕೆ', 'हमारी देसी गायों की देखभाल'),
+        summary: T('Why abandoned, sick and ageing cows need care, and how you can help.', 'ಅನಾಥ, ಅಸ್ವಸ್ಥ ಮತ್ತು ವಯಸ್ಸಾದ ಹಸುಗಳಿಗೆ ಆರೈಕೆ ಏಕೆ ಬೇಕು.', 'बेसहारा, बीमार और बूढ़ी गायों को देखभाल क्यों चाहिए।'),
+        body: T(['## Why it matters', 'Many cows are left to wander when they are old, sick or no longer giving milk. They need shelter, fodder, clean water and treatment.', '## What you can do', '- Never leave plastic or food in plastic bags where cattle can eat it\n- Tell a goshala or a veterinary doctor about an injured animal\n- Support fodder and shelter seva\n- Volunteer for a Gau-Seva day'],
+          ['## ಇದು ಏಕೆ ಮುಖ್ಯ', 'ವಯಸ್ಸಾದ, ಅಸ್ವಸ್ಥ ಅಥವಾ ಹಾಲು ನಿಂತ ಅನೇಕ ಹಸುಗಳನ್ನು ಬೀದಿಗೆ ಬಿಡಲಾಗುತ್ತದೆ. ಅವುಗಳಿಗೆ ಆಶ್ರಯ, ಮೇವು, ಶುದ್ಧ ನೀರು ಮತ್ತು ಚಿಕಿತ್ಸೆ ಬೇಕು.', '## ನೀವು ಏನು ಮಾಡಬಹುದು', '- ಜಾನುವಾರುಗಳು ತಿನ್ನುವಂತೆ ಪ್ಲಾಸ್ಟಿಕ್ ಅಥವಾ ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲದಲ್ಲಿ ಆಹಾರ ಬಿಸಾಡಬೇಡಿ\n- ಗಾಯಗೊಂಡ ಪ್ರಾಣಿಯ ಬಗ್ಗೆ ಗೋಶಾಲೆ ಅಥವಾ ಪಶುವೈದ್ಯರಿಗೆ ತಿಳಿಸಿ\n- ಮೇವು ಮತ್ತು ಆಶ್ರಯ ಸೇವೆಗೆ ಬೆಂಬಲ ನೀಡಿ\n- ಗೋ-ಸೇವಾ ದಿನದಲ್ಲಿ ಸ್ವಯಂಸೇವಕರಾಗಿ'],
+          ['## यह क्यों ज़रूरी है', 'बूढ़ी, बीमार या दूध न देने वाली कई गायें सड़कों पर छोड़ दी जाती हैं। उन्हें आश्रय, चारा, साफ़ पानी और इलाज चाहिए।', '## आप क्या कर सकते हैं', '- प्लास्टिक या प्लास्टिक थैली में खाना वहाँ न फेंकें जहाँ मवेशी खा सकें\n- घायल पशु की जानकारी गौशाला या पशु चिकित्सक को दें\n- चारा और आश्रय सेवा में सहयोग करें\n- गौ-सेवा दिवस पर स्वयंसेवा करें']) },
+      { id: 'community-development-awareness', slug: 'community-development-awareness', category: 'stories', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/gallery/gallery2.jpg',
+        title: T('Stronger neighbourhoods start with us', 'ಸಶಕ್ತ ನೆರೆಹೊರೆ ನಮ್ಮಿಂದಲೇ ಆರಂಭ', 'मज़बूत मोहल्ले की शुरुआत हमसे'),
+        summary: T('Water, cleanliness and civic care that neighbours can do together.', 'ನೀರು, ಸ್ವಚ್ಛತೆ ಮತ್ತು ನಾಗರಿಕ ಕಾಳಜಿ: ಒಟ್ಟಾಗಿ ಮಾಡಬಹುದಾದ ಕೆಲಸ.', 'पानी, सफ़ाई और नागरिक देखभाल, जो पड़ोसी मिलकर कर सकते हैं।'),
+        body: T(['## Small groups, real change', 'A village or neighbourhood grows stronger when people take care of what they share: water, streets, public places and each other.', '## Where to begin', '- Keep a nearby tank, well or drain free of waste\n- Separate wet and dry waste at home\n- Check on elderly neighbours\n- Meet regularly and decide one task at a time'],
+          ['## ಸಣ್ಣ ಗುಂಪು, ನಿಜವಾದ ಬದಲಾವಣೆ', 'ನೀರು, ಬೀದಿ, ಸಾರ್ವಜನಿಕ ಸ್ಥಳ ಮತ್ತು ಪರಸ್ಪರರ ಬಗ್ಗೆ ಜನರು ಕಾಳಜಿ ವಹಿಸಿದಾಗ ಗ್ರಾಮ ಅಥವಾ ನೆರೆಹೊರೆ ಬಲಗೊಳ್ಳುತ್ತದೆ.', '## ಎಲ್ಲಿಂದ ಆರಂಭಿಸಬೇಕು', '- ಹತ್ತಿರದ ಕೆರೆ, ಬಾವಿ ಅಥವಾ ಚರಂಡಿಯನ್ನು ಕಸಮುಕ್ತವಾಗಿಡಿ\n- ಮನೆಯಲ್ಲಿ ಹಸಿ ಮತ್ತು ಒಣ ಕಸ ಬೇರ್ಪಡಿಸಿ\n- ಹಿರಿಯ ನೆರೆಹೊರೆಯವರ ಯೋಗಕ್ಷೇಮ ವಿಚಾರಿಸಿ\n- ನಿಯಮಿತವಾಗಿ ಸೇರಿ, ಒಂದೊಂದೇ ಕೆಲಸ ನಿರ್ಧರಿಸಿ'],
+          ['## छोटे समूह, असली बदलाव', 'जब लोग साझा चीज़ों, जैसे पानी, गलियों, सार्वजनिक जगहों और एक-दूसरे का ध्यान रखते हैं, तो गाँव या मोहल्ला मज़बूत होता है।', '## शुरुआत कहाँ से करें', '- पास के तालाब, कुएँ या नाली को कचरे से मुक्त रखें\n- घर पर गीला और सूखा कचरा अलग करें\n- बुज़ुर्ग पड़ोसियों का हाल पूछें\n- नियमित मिलें और एक बार में एक काम तय करें']) },
+      { id: 'healthy-lifestyle-awareness', slug: 'healthy-lifestyle-awareness', category: 'health', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/prog_habits.jpg',
+        title: T('Everyday habits for a healthier life', 'ಆರೋಗ್ಯಕರ ಜೀವನಕ್ಕೆ ದೈನಂದಿನ ಅಭ್ಯಾಸಗಳು', 'स्वस्थ जीवन के लिए रोज़ की आदतें'),
+        summary: T('Food, movement, sleep and a calm mind: what helps and what harms.', 'ಆಹಾರ, ವ್ಯಾಯಾಮ, ನಿದ್ರೆ ಮತ್ತು ಶಾಂತ ಮನಸ್ಸು.', 'भोजन, व्यायाम, नींद और शांत मन।'),
+        body: T(['## Habits that help', '- Eat vegetables and fruit every day\n- Walk, run or play regularly\n- Keep regular sleeping hours\n- Take a few quiet minutes for yoga or breathing', '## Habits that harm', '- Frequent fried food and sugary drinks\n- Long hours of sitting in front of a screen\n- Alcohol and tobacco\n- Carrying stress alone', 'This is general awareness information, not medical advice. Please consult a doctor about your own health.'],
+          ['## ಒಳ್ಳೆಯ ಅಭ್ಯಾಸಗಳು', '- ಪ್ರತಿದಿನ ತರಕಾರಿ ಮತ್ತು ಹಣ್ಣು ಸೇವಿಸಿ\n- ನಿಯಮಿತವಾಗಿ ನಡೆಯಿರಿ, ಓಡಿರಿ ಅಥವಾ ಆಟವಾಡಿ\n- ನಿಗದಿತ ಸಮಯಕ್ಕೆ ನಿದ್ರೆ ಮಾಡಿ\n- ಯೋಗ ಅಥವಾ ಉಸಿರಾಟಕ್ಕೆ ಕೆಲವು ಶಾಂತ ನಿಮಿಷ ಮೀಸಲಿಡಿ', '## ಹಾನಿಕರ ಅಭ್ಯಾಸಗಳು', '- ಪದೇ ಪದೇ ಕರಿದ ಆಹಾರ ಮತ್ತು ಸಿಹಿ ಪಾನೀಯ\n- ದೀರ್ಘಕಾಲ ಪರದೆಯ ಮುಂದೆ ಕುಳಿತಿರುವುದು\n- ಮದ್ಯ ಮತ್ತು ತಂಬಾಕು\n- ಒತ್ತಡವನ್ನು ಒಬ್ಬರೇ ಹೊರುವುದು', 'ಇದು ಸಾಮಾನ್ಯ ಜಾಗೃತಿ ಮಾಹಿತಿ, ವೈದ್ಯಕೀಯ ಸಲಹೆ ಅಲ್ಲ. ನಿಮ್ಮ ಆರೋಗ್ಯದ ಬಗ್ಗೆ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.'],
+          ['## फ़ायदेमंद आदतें', '- रोज़ सब्ज़ियाँ और फल खाएँ\n- नियमित टहलें, दौड़ें या खेलें\n- सोने का समय नियमित रखें\n- योग या साँस के लिए कुछ शांत मिनट निकालें', '## नुकसानदेह आदतें', '- बार-बार तला हुआ खाना और मीठे पेय\n- घंटों स्क्रीन के सामने बैठे रहना\n- शराब और तंबाकू\n- तनाव अकेले झेलना', 'यह सामान्य जागरूकता की जानकारी है, चिकित्सकीय सलाह नहीं। अपने स्वास्थ्य के बारे में डॉक्टर से सलाह लें।']) },
+      { id: 'human-values-awareness', slug: 'human-values-awareness', category: 'stories', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/prog_human_values.jpg',
+        title: T('Human values in daily life', 'ದೈನಂದಿನ ಜೀವನದಲ್ಲಿ ಮಾನವೀಯ ಮೌಲ್ಯಗಳು', 'रोज़मर्रा के जीवन में मानवीय मूल्य'),
+        summary: T('Respect, kindness, honesty and responsibility, practised every day.', 'ಗೌರವ, ದಯೆ, ಪ್ರಾಮಾಣಿಕತೆ ಮತ್ತು ಜವಾಬ್ದಾರಿ.', 'सम्मान, दया, ईमानदारी और ज़िम्मेदारी।'),
+        body: T(['## Values we can practise', '- **Respect**: listen before you answer\n- **Kindness**: help without waiting to be asked\n- **Honesty**: say what is true\n- **Responsibility**: finish what you take up\n- **Empathy**: try to see how the other person feels', '## At home, school and work', 'Children learn values by watching adults. Small acts, repeated every day, make families, classrooms and neighbourhoods more peaceful.'],
+          ['## ನಾವು ಅಳವಡಿಸಿಕೊಳ್ಳಬಹುದಾದ ಮೌಲ್ಯಗಳು', '- **ಗೌರವ**: ಉತ್ತರಿಸುವ ಮೊದಲು ಕೇಳಿ\n- **ದಯೆ**: ಕೇಳುವ ಮೊದಲೇ ಸಹಾಯ ಮಾಡಿ\n- **ಪ್ರಾಮಾಣಿಕತೆ**: ಸತ್ಯವನ್ನೇ ಹೇಳಿ\n- **ಜವಾಬ್ದಾರಿ**: ಕೈಗೊಂಡ ಕೆಲಸ ಮುಗಿಸಿ\n- **ಸಹಾನುಭೂತಿ**: ಇತರರ ಭಾವನೆ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ', '## ಮನೆ, ಶಾಲೆ ಮತ್ತು ಕೆಲಸದಲ್ಲಿ', 'ಮಕ್ಕಳು ಹಿರಿಯರನ್ನು ನೋಡಿ ಮೌಲ್ಯ ಕಲಿಯುತ್ತಾರೆ. ಪ್ರತಿದಿನದ ಸಣ್ಣ ನಡೆಗಳು ಕುಟುಂಬ, ತರಗತಿ ಮತ್ತು ನೆರೆಹೊರೆಯಲ್ಲಿ ಶಾಂತಿ ತರುತ್ತವೆ.'],
+          ['## अपनाने योग्य मूल्य', '- **सम्मान**: जवाब देने से पहले सुनें\n- **दया**: बिना कहे मदद करें\n- **ईमानदारी**: सच बोलें\n- **ज़िम्मेदारी**: जो काम लें, पूरा करें\n- **सहानुभूति**: दूसरे की भावना समझने की कोशिश करें', '## घर, स्कूल और काम पर', 'बच्चे बड़ों को देखकर मूल्य सीखते हैं। रोज़ के छोटे-छोटे काम परिवार, कक्षा और मोहल्ले में शांति लाते हैं।']) },
+      { id: 'couples-stress-awareness', slug: 'couples-stress-awareness', category: 'health', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/prog_couples.jpg',
+        title: T('Handling stress together', 'ಒತ್ತಡವನ್ನು ಜೊತೆಯಾಗಿ ನಿಭಾಯಿಸುವುದು', 'तनाव से साथ मिलकर निपटना'),
+        summary: T('Simple ways for couples and newlyweds to talk, listen and rest.', 'ದಂಪತಿಗಳು ಮತ್ತು ನವವಿವಾಹಿತರಿಗೆ ಸರಳ ಮಾರ್ಗಗಳು.', 'दंपतियों और नवविवाहितों के लिए आसान तरीके।'),
+        body: T(['## Talk and listen', '- Set aside time to talk without phones\n- Listen fully before replying\n- Speak about the problem, not against the person\n- Share the household work', '## Look after yourselves', 'Sleep, a walk together, breathing practice and time with family and friends all help. If stress or conflict continues, speak to a qualified counsellor or doctor.'],
+          ['## ಮಾತನಾಡಿ ಮತ್ತು ಆಲಿಸಿ', '- ಫೋನ್ ಇಲ್ಲದೆ ಮಾತನಾಡಲು ಸಮಯ ಮೀಸಲಿಡಿ\n- ಉತ್ತರಿಸುವ ಮೊದಲು ಪೂರ್ತಿ ಆಲಿಸಿ\n- ಸಮಸ್ಯೆಯ ಬಗ್ಗೆ ಮಾತನಾಡಿ, ವ್ಯಕ್ತಿಯ ವಿರುದ್ಧ ಅಲ್ಲ\n- ಮನೆಗೆಲಸ ಹಂಚಿಕೊಳ್ಳಿ', '## ನಿಮ್ಮ ಆರೈಕೆ', 'ಒಳ್ಳೆಯ ನಿದ್ರೆ, ಜೊತೆಯಾಗಿ ನಡಿಗೆ, ಉಸಿರಾಟದ ಅಭ್ಯಾಸ ಮತ್ತು ಕುಟುಂಬದೊಂದಿಗೆ ಸಮಯ ಸಹಾಯ ಮಾಡುತ್ತವೆ. ಒತ್ತಡ ಅಥವಾ ಜಗಳ ಮುಂದುವರಿದರೆ ಅರ್ಹ ಆಪ್ತಸಮಾಲೋಚಕ ಅಥವಾ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.'],
+          ['## बात करें और सुनें', '- बिना फ़ोन के बात करने का समय रखें\n- जवाब देने से पहले पूरी बात सुनें\n- समस्या पर बात करें, व्यक्ति के विरुद्ध नहीं\n- घर का काम बाँटें', '## अपना ध्यान रखें', 'अच्छी नींद, साथ टहलना, साँस का अभ्यास और परिवार के साथ समय मदद करते हैं। तनाव या झगड़ा बना रहे तो योग्य परामर्शदाता या डॉक्टर से मिलें।']) }
+    ];
     const envArticles = [
       AB('only-one-earth', 'There is only one Earth', 'ಇರುವುದು ಒಂದೇ ಭೂಮಿ', 'धरती सिर्फ़ एक है',
         'In the name of development we are damaging the one planet we have. It is time to heal it.', 'ಅಭಿವೃದ್ಧಿಯ ಹೆಸರಲ್ಲಿ ನಮ್ಮಲ್ಲಿರುವ ಒಂದೇ ಭೂಮಿಯನ್ನು ನಾವು ಹಾನಿಗೊಳಿಸುತ್ತಿದ್ದೇವೆ. ಅದನ್ನು ಗುಣಪಡಿಸುವ ಸಮಯ ಇದು.', 'विकास के नाम पर हम अपनी इकलौती धरती को नुकसान पहुँचा रहे हैं। अब इसे सँवारने का समय है।',
@@ -173,16 +252,16 @@
       AB('air-pollution-health', 'Health effects of air pollution', 'ವಾಯು ಮಾಲಿನ್ಯದ ಆರೋಗ್ಯ ಪರಿಣಾಮಗಳು', 'वायु प्रदूषण के स्वास्थ्य पर प्रभाव',
         'Short-term and long-term effects of polluted air, as highlighted in our awareness brochure.', 'ಮಲಿನ ಗಾಳಿಯ ಅಲ್ಪಾವಧಿ ಮತ್ತು ದೀರ್ಘಾವಧಿ ಪರಿಣಾಮಗಳು — ನಮ್ಮ ಜಾಗೃತಿ ಕರಪತ್ರದಿಂದ.', 'प्रदूषित हवा के अल्पकालिक और दीर्घकालिक प्रभाव — हमारे जागरूकता पत्रक से।',
         ['Polluted air affects the body in both the short term and the long term.',
-          'Short-term effects: headache, coughing, pneumonia, bronchitis and skin irritation.',
-          'Long-term effects: diseases of the central nervous system, cardiovascular diseases, respiratory diseases, and impacts on the liver and the reproductive system.',
-          'This is general awareness information, not medical advice. If you or someone in your family has breathing trouble or other symptoms, please consult a doctor. See the full interactive guide on the Save Environment page.'],
+          '## Short-term effects', '- Headache\n- Coughing\n- Pneumonia\n- Bronchitis\n- Skin irritation',
+          '## Long-term effects', '- Diseases of the central nervous system\n- Cardiovascular diseases\n- Respiratory diseases\n- And impacts on the liver and the reproductive system',
+          'This is general awareness information, not medical advice. If you or someone in your family has breathing trouble or other symptoms, please consult a doctor.'],
         ['ಮಲಿನ ಗಾಳಿ ದೇಹದ ಮೇಲೆ ಅಲ್ಪಾವಧಿ ಮತ್ತು ದೀರ್ಘಾವಧಿ ಎರಡೂ ರೀತಿಯ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.',
-          'ಅಲ್ಪಾವಧಿ ಪರಿಣಾಮಗಳು: ತಲೆನೋವು, ಕೆಮ್ಮು, ನ್ಯುಮೋನಿಯಾ, ಬ್ರಾಂಕೈಟಿಸ್ ಮತ್ತು ಚರ್ಮದ ಕೆರಳಿಕೆ.',
-          'ದೀರ್ಘಾವಧಿ ಪರಿಣಾಮಗಳು: ಕೇಂದ್ರ ನರಮಂಡಲದ ರೋಗಗಳು, ಹೃದ್ರೋಗಗಳು, ಉಸಿರಾಟ ಸಂಬಂಧಿ ರೋಗಗಳು, ಯಕೃತ್ತು ಮತ್ತು ಸಂತಾನೋತ್ಪತ್ತಿ ವ್ಯವಸ್ಥೆಯ ಮೇಲೆ ಪರಿಣಾಮ.',
+          '## ಅಲ್ಪಾವಧಿ ಪರಿಣಾಮಗಳು', '- ತಲೆನೋವು\n- ಕೆಮ್ಮು\n- ನ್ಯುಮೋನಿಯಾ\n- ಬ್ರಾಂಕೈಟಿಸ್\n- ಚರ್ಮದ ಕೆರಳಿಕೆ',
+          '## ದೀರ್ಘಾವಧಿ ಪರಿಣಾಮಗಳು', '- ಕೇಂದ್ರ ನರಮಂಡಲದ ರೋಗಗಳು\n- ಹೃದ್ರೋಗಗಳು\n- ಉಸಿರಾಟ ಸಂಬಂಧಿ ರೋಗಗಳು\n- ಯಕೃತ್ತು ಮತ್ತು ಸಂತಾನೋತ್ಪತ್ತಿ ವ್ಯವಸ್ಥೆಯ ಮೇಲೆ ಪರಿಣಾಮ',
           'ಇದು ಸಾಮಾನ್ಯ ಜಾಗೃತಿ ಮಾಹಿತಿ, ವೈದ್ಯಕೀಯ ಸಲಹೆ ಅಲ್ಲ. ಉಸಿರಾಟದ ತೊಂದರೆ ಅಥವಾ ಇತರ ಲಕ್ಷಣಗಳಿದ್ದರೆ ದಯವಿಟ್ಟು ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.'],
         ['प्रदूषित हवा शरीर पर अल्पकाल और दीर्घकाल, दोनों में असर डालती है।',
-          'अल्पकालिक प्रभाव: सिरदर्द, खाँसी, निमोनिया, ब्रोंकाइटिस और त्वचा में जलन।',
-          'दीर्घकालिक प्रभाव: केंद्रीय तंत्रिका तंत्र के रोग, हृदय रोग, श्वसन रोग, तथा लिवर और प्रजनन तंत्र पर प्रभाव।',
+          '## अल्पकालिक प्रभाव', '- सिरदर्द\n- खाँसी\n- निमोनिया\n- ब्रोंकाइटिस\n- त्वचा में जलन',
+          '## दीर्घकालिक प्रभाव', '- केंद्रीय तंत्रिका तंत्र के रोग\n- हृदय रोग\n- श्वसन रोग\n- तथा लिवर और प्रजनन तंत्र पर प्रभाव',
           'यह सामान्य जागरूकता की जानकारी है, चिकित्सकीय सलाह नहीं। साँस की तकलीफ़ या अन्य लक्षण हों तो कृपया डॉक्टर से मिलें।']),
       AB('trees-and-clean-air', 'Trees: the best answer to polluted air', 'ಮರಗಳು: ಮಲಿನ ಗಾಳಿಗೆ ಉತ್ತಮ ಪರಿಹಾರ', 'पेड़: प्रदूषित हवा का सबसे अच्छा समाधान',
         'Why planting trees is the last and best way to reduce the ill effects of air pollution.', 'ವಾಯು ಮಾಲಿನ್ಯದ ದುಷ್ಪರಿಣಾಮ ಕಡಿಮೆ ಮಾಡಲು ಮರ ನೆಡುವುದು ಏಕೆ ಉತ್ತಮ ಮಾರ್ಗ.', 'वायु प्रदूषण के दुष्प्रभाव घटाने का सबसे अच्छा तरीका वृक्षारोपण क्यों है।',
@@ -202,6 +281,27 @@
         ['1. अधिक से अधिक पेड़ लगाएँ — एक देशी पौधा लगाएँ और उसके जड़ पकड़ने तक पानी देते रहें।', '2. पानी की हर बूँद बचाएँ — टपकते नल ठीक करें और जहाँ संभव हो पानी का दोबारा उपयोग करें।', '3. प्लास्टिक का उपयोग न करें — कपड़े का थैला और दोबारा उपयोग होने वाली बोतल साथ रखें।', '4. कम करें, दोबारा उपयोग करें, रीसायकल करें — घर पर कचरा अलग करें और सूखा कचरा रीसायकल के लिए दें।', '5. प्राकृतिक संसाधनों की रक्षा करें — जो उपयोग में नहीं है उसे बंद करें और ऊर्जा बचाने वाले विकल्प चुनें।'])
     ];
 
+    const brochure = { 'only-one-earth': ['one-earth', 'The message', 'ನಮ್ಮ ಸಂದೇಶ', 'हमारा संदेश'], 'air-pollution-health': ['air-health', 'Health effects', 'ಆರೋಗ್ಯ ಪರಿಣಾಮಗಳು', 'स्वास्थ्य पर प्रभाव'],
+      'trees-and-clean-air': ['planting', 'Why trees help', 'ಮರಗಳು ಹೇಗೆ ನೆರವಾಗುತ್ತವೆ', 'पेड़ कैसे मदद करते हैं'], 'five-ways-to-save-environment': ['save-environment', 'Five actions', 'ಐದು ಕ್ರಮಗಳು', 'पाँच कदम'] };
+    envArticles.forEach((a) => {
+      const [picture, en, kn, hi] = brochure[a.id], head = { en, kn, hi };
+      a.cover = 'assets/blog/' + picture + '.jpg';
+      ['en', 'kn', 'hi'].forEach((l) => { a.body[l] = ['## ' + head[l]].concat(a.body[l], BROCHURE_LINK[l]); });
+    });
+    envArticles.push(
+      { id: 'environment-our-responsibility', slug: 'environment-our-responsibility', category: 'environment', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/blog/responsibility.jpg',
+        title: T('Environment protection is our responsibility', 'ಪರಿಸರ ಸಂರಕ್ಷಣೆ ನಮ್ಮೆಲ್ಲರ ಹೊಣೆ', 'पर्यावरण संरक्षण हम सबकी ज़िम्मेदारी है'),
+        summary: T('No environment, no life. Our planet, our future.', 'ಪರಿಸರವಿಲ್ಲದೆ ಜೀವನವಿಲ್ಲ. ನಮ್ಮ ಭೂಮಿ, ನಮ್ಮ ಭವಿಷ್ಯ.', 'पर्यावरण नहीं, तो जीवन नहीं। हमारी धरती, हमारा भविष्य।'),
+        body: T(['## Our message', '- No environment, no life\n- Our planet, our future\n- Save trees\n- Save nature\n- Pollution is not the solution', 'We should all get together as a unit so that we can make the Earth green.', '## Who will protect it?', 'Pollution of the environment harms our health, and many diseases are on the rise. Natural resources are heading towards destruction. This land and this water are ours. Is protecting them not our responsibility?', '[Download our awareness brochure (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)'],
+          ['## ನಮ್ಮ ಸಂದೇಶ', '- ಪರಿಸರವಿಲ್ಲದೆ ಜೀವನವಿಲ್ಲ\n- ನಮ್ಮ ಭೂಮಿ, ನಮ್ಮ ಭವಿಷ್ಯ\n- ಮರಗಳನ್ನು ಉಳಿಸಿ\n- ಪ್ರಕೃತಿಯನ್ನು ಉಳಿಸಿ\n- ಮಾಲಿನ್ಯವು ಪರಿಹಾರವಲ್ಲ', 'ನಾವೆಲ್ಲರೂ ಒಂದಾಗಿ ಒಂದು ಕೈ ಸೇರಿಸಿದರೆ, ಭೂಮಿಯನ್ನು ಹಸಿರು ಮಾಡಬಹುದು.', '## ಇದರ ರಕ್ಷಣೆ ಯಾರದು?', 'ಪರಿಸರ ಮಾಲಿನ್ಯದಿಂದಾಗಿ ಆರೋಗ್ಯದ ಮೇಲೆ ದುಷ್ಪರಿಣಾಮ ಹಾಗೂ ಅನೇಕ ರೋಗರುಜಿನಗಳ ಉಲ್ಬಣ. ನೈಸರ್ಗಿಕ ಸಂಪತ್ತು ಹಾಗೂ ಬಳಕೆ ವಿನಾಶದ ಹಂತ ತಲುಪುತ್ತಿದೆ. ಈ ನೆಲ, ಈ ಜಲ ನಮ್ಮದು; ಇದರ ರಕ್ಷಣೆಯ ಹೊಣೆಗಾರಿಕೆ ನಮ್ಮದಲ್ಲವೆ?', '[ನಮ್ಮ ಜಾಗೃತಿ ಕರಪತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)'],
+          ['## हमारा संदेश', '- पर्यावरण नहीं, तो जीवन नहीं\n- हमारी धरती, हमारा भविष्य\n- पेड़ बचाएँ\n- प्रकृति बचाएँ\n- प्रदूषण समाधान नहीं है', 'आइए, हम सब एक होकर धरती को हरा-भरा बनाएँ।', '## इसकी रक्षा कौन करेगा?', 'पर्यावरण प्रदूषण से स्वास्थ्य पर बुरा असर पड़ता है और कई रोग बढ़ रहे हैं। प्राकृतिक संसाधन विनाश की ओर बढ़ रहे हैं। यह ज़मीन और यह पानी हमारा है। क्या इनकी रक्षा हमारी ज़िम्मेदारी नहीं?', '[हमारा जागरूकता पत्रक डाउनलोड करें (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)']) },
+      { id: 'air-pollution-strategies', slug: 'air-pollution-strategies', category: 'environment', date: '2026-11-29', status: 'PUBLISHED', cover: 'assets/blog/pollution.jpg',
+        title: T('Future strategies against air pollution', 'ವಾಯು ಮಾಲಿನ್ಯದ ವಿರುದ್ಧ ಭವಿಷ್ಯದ ತಂತ್ರಗಳು', 'वायु प्रदूषण के विरुद्ध भविष्य की रणनीतियाँ'),
+        summary: T('The five strategies listed in our awareness brochure.', 'ನಮ್ಮ ಜಾಗೃತಿ ಕರಪತ್ರದಲ್ಲಿರುವ ಐದು ತಂತ್ರಗಳು.', 'हमारे जागरूकता पत्रक में दी गई पाँच रणनीतियाँ।'),
+        body: T(['## Future combat strategies', '- Reduce airborne PM (particulate matter)\n- Improve the air quality of polluted cities on a long-term basis\n- Minimise the health impacts of air pollution\n- Community interventions such as change in lifestyle, mental health, disease management and awareness programmes\n- Decrease human and anthropogenic activities that pollute', '[Download our awareness brochure (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)'],
+          ['## ಭವಿಷ್ಯದ ತಂತ್ರಗಳು', '- ಗಾಳಿಯಲ್ಲಿರುವ ಧೂಳಿನ ಕಣಗಳನ್ನು (PM) ಕಡಿಮೆ ಮಾಡುವುದು\n- ಮಾಲಿನ್ಯಗೊಂಡ ನಗರಗಳ ಗಾಳಿಯ ಗುಣಮಟ್ಟವನ್ನು ದೀರ್ಘಾವಧಿಯಲ್ಲಿ ಸುಧಾರಿಸುವುದು\n- ವಾಯು ಮಾಲಿನ್ಯದ ಆರೋಗ್ಯ ಪರಿಣಾಮಗಳನ್ನು ಕನಿಷ್ಠಗೊಳಿಸುವುದು\n- ಜೀವನಶೈಲಿ ಬದಲಾವಣೆ, ಮಾನಸಿಕ ಆರೋಗ್ಯ, ರೋಗ ನಿರ್ವಹಣೆ ಮತ್ತು ಜಾಗೃತಿ ಕಾರ್ಯಕ್ರಮಗಳಂತಹ ಸಮುದಾಯ ಕ್ರಮಗಳು\n- ಮಾಲಿನ್ಯ ಉಂಟುಮಾಡುವ ಮಾನವ ನಿರ್ಮಿತ ಚಟುವಟಿಕೆಗಳನ್ನು ಕಡಿಮೆ ಮಾಡುವುದು', '[ನಮ್ಮ ಜಾಗೃತಿ ಕರಪತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)'],
+          ['## भविष्य की रणनीतियाँ', '- हवा में मौजूद PM (धूल कण) को कम करना\n- प्रदूषित शहरों की वायु गुणवत्ता को दीर्घकाल में सुधारना\n- वायु प्रदूषण के स्वास्थ्य पर प्रभाव को कम से कम करना\n- जीवनशैली में बदलाव, मानसिक स्वास्थ्य, रोग प्रबंधन और जागरूकता कार्यक्रम जैसे सामुदायिक कदम\n- प्रदूषण फैलाने वाली मानवीय गतिविधियों को घटाना', '[हमारा जागरूकता पत्रक डाउनलोड करें (PDF)](assets/Green-India-Gokul-Awareness-Brochure.pdf)']) });
+
     const gallery = [
       { id: 'g1', type: 'PHOTO', src: 'assets/gallery/gallery1.jpg', category: 'tree', date: '2026-11-20', featured: true,
         title: T('Planting saplings together', 'ಒಟ್ಟಾಗಿ ಸಸಿ ನೆಡುವುದು', 'साथ मिलकर पौधे लगाना') },
@@ -216,9 +316,9 @@
     ];
 
     articles.unshift(...envArticles);
-    GIGF.envArticles = envArticles;   // the campaign page reads its text from here, so it never depends on saved browser data
+    articles.push(...programmeArticles);
     return {
-      seedVersion: 5,
+      seedVersion: 7,
       programs, events, news, articles, gallery,
       donations: [], volunteers: [], tickets: [], registrations: [], users: [], audit: [], chats: [], subscribers: [], tasks: [], testimonials: [],
       settings: { reg80G: '', reg12A: '', pan: '', receiptSeq: 0, volSeq: 0, ticketSeq: 0, impact: [], automation: { autoTranslate: true, autoReplyRoutine: false, autoApproveVolunteers: false, flagStuckPayments: true, stuckMinutes: 15 } }
@@ -235,6 +335,19 @@
     Object.keys(s).forEach((k) => { if (k !== 'seedVersion' && cache[k] === undefined) cache[k] = s[k]; }); // forward-compat (seedVersion is handled by the migration below)
     if ((cache.seedVersion || 1) < 4) { s.articles.filter((a) => a.category === 'environment').forEach((a) => { if (!cache.articles.find((x) => x.id === a.id)) cache.articles.unshift(a); }); cache.seedVersion = 4; persist(); }
     if (cache.seedVersion < 5) { const p = cache.programs.find((x) => x.id === 'skill'); if (p && p.img === 'assets/hero_yoga_women.jpg') p.img = 'assets/women_skills.jpg'; cache.seedVersion = 5; persist(); }
+    // three programmes added later; programmes already stored (and any edits to them) are left as they are
+    if (cache.seedVersion < 6) { ['lifestyle', 'values', 'couples'].forEach((id) => { if (!cache.programs.find((x) => x.id === id)) cache.programs.push(s.programs.find((x) => x.id === id)); }); cache.seedVersion = 6; persist(); }
+    if (cache.seedVersion < 7) {
+      const was = { cow: 'assets/desi_cow_hd.jpg', health: 'assets/hero_yoga_women.jpg', skill: 'assets/women_skills.jpg', lifestyle: 'assets/prog_lifestyle.jpg', values: 'assets/prog_values.jpg' };
+      cache.programs.forEach((p) => { if (was[p.id] === p.img) p.img = s.programs.find((x) => x.id === p.id).img; });
+      const added = ['environment-our-responsibility', 'air-pollution-strategies', 'cow-protection-awareness', 'community-development-awareness', 'healthy-lifestyle-awareness', 'human-values-awareness', 'couples-stress-awareness'];
+      s.articles.forEach((a) => {
+        const have = cache.articles.find((x) => x.id === a.id);
+        if (!have) { if (added.includes(a.id)) cache.articles.push(a); } else if (a.category === 'environment' && have.body && Array.isArray(have.body.en)) { have.body = a.body; have.cover = have.cover || a.cover; }
+      });
+      cache.articles = cache.articles.filter((a) => a.id !== 'know-your-schemes');
+      cache.seedVersion = 7; persist();
+    }
     return cache;
   }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { console.warn('storage full', e); } }
@@ -337,11 +450,18 @@
       return this._api({ action: 'otp-send', channel, to, purpose });
     },
     async codeCheck(channel, to, code, ticket) { await this._api({ action: 'otp-verify', channel, to, code, ticket }); return true; },
-    async resetPassword(email, code, ticket, password) {
-      if (this.passwordIssues(password).length) throw new Error(GIGF.PW_RULES_TEXT);
+    /** Forgot password, two steps: check the e-mailed code, then set the new password with the proof it returns. */
+    async resetCheck(email, code, ticket) {
       await this.codeCheck('email', email, code, ticket);
+      this._resetOk = { email, proof: uid('r') };
+      return this._resetOk.proof;
+    },
+    async resetPassword(email, proof, password) {
+      if (this.passwordIssues(password).length) throw new Error(GIGF.PW_RULES_TEXT);
+      if (!this._resetOk || this._resetOk.email !== email || this._resetOk.proof !== proof) throw new Error('Please enter the code from your email first.');
       const u = this.byEmail(email); if (!u) throw new Error('No account found.');
       const salt = uid('s'); GIGF.DB.update('users', u.id, { salt, hash: await sha(salt + password) });
+      this._resetOk = null;
       GIGF.audit('PASSWORD_RESET', 'user', u.id);
     },
     async otpLogin(phone, code, ticket) {
@@ -397,11 +517,12 @@
       },
       async codeSend(channel, to, purpose) { if (purpose === 'reset') await sb('/auth/v1/recover', { email: clean(to) }); else await sb('/auth/v1/otp', { email: clean(to), create_user: false }); return { ticket: 'server' }; },
       async otpLogin(email, code) { return enter(await sb('/auth/v1/verify', { type: 'email', email: clean(email), token: String(code).trim() })); },
-      async resetPassword(email, code, ticket, password) {
+      // the code works once: it is exchanged for a short-lived token, kept in memory only until the password is saved
+      async resetCheck(email, code) { return (await sb('/auth/v1/verify', { type: 'recovery', email: clean(email), token: String(code).trim() })).access_token; },
+      async resetPassword(email, proof, password) {
         if (A.passwordIssues(password).length) throw new Error(GIGF.PW_RULES_TEXT);
-        const sess = await sb('/auth/v1/verify', { type: 'recovery', email: clean(email), token: String(code).trim() });
-        await sb('/auth/v1/user', { password }, sess.access_token, 'PUT');
-        await sb('/auth/v1/logout', {}, sess.access_token).catch(() => { });
+        await sb('/auth/v1/user', { password }, proof, 'PUT');
+        await sb('/auth/v1/logout', {}, proof).catch(() => { });
       },
       async googleLogin(credential) { return enter(await sb('/auth/v1/token?grant_type=id_token', { provider: 'google', id_token: credential })); },
       logout() {
@@ -416,21 +537,6 @@
   const fy = (d) => { d = new Date(d); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String(y + 1).slice(2); };
   GIGF.Donations = {
     PAN: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
-    /** Demo equivalent of POST /api/donations/create-order + verify. outcome: CAPTURED | FAILED | PENDING */
-    create(d, outcome) {
-      if (!GIGF.Auth.current()) throw new Error('LOGIN_REQUIRED');
-      const rec = GIGF.DB.add('donations', {
-        donorName: d.name, donorEmail: d.email, donorPhone: d.phone, donorPan: (d.pan || '').toUpperCase(),
-        program: d.program, amount: Number(d.amount), frequency: d.frequency, method: d.method,
-        userEmail: (GIGF.Auth.current() || {}).email || d.email.toLowerCase(),
-        orderId: (GIGF.present ? 'order_' : 'demo_order_') + uid('o'), paymentId: outcome === 'CAPTURED' ? (GIGF.present ? 'pay_' : 'demo_pay_') + uid('p') : '',
-        status: outcome || 'CAPTURED', receiptNo: '', demo: true
-      });
-      GIGF.audit('PAYMENT_ORDER_CREATED', 'donation', rec.id, `${rec.orderId} · ${GIGF.inr(rec.amount)} · ${rec.method} · ${rec.frequency}`);
-      GIGF.audit('PAYMENT_' + rec.status, 'donation', rec.id, rec.status === 'CAPTURED' ? rec.paymentId : rec.status === 'FAILED' ? 'gateway reported failure' : 'awaiting gateway confirmation');
-      if (rec.status === 'CAPTURED') this.issueReceipt(rec.id);
-      return GIGF.DB.get('donations', rec.id);
-    },
     /** Automatic housekeeping (runs by itself): receipts for captured payments, tickets for payments stuck in PENDING. */
     reconcile() {
       const a = GIGF.auto(); let n = 0;
@@ -452,23 +558,6 @@
       return upd;
     },
     mine() { const u = GIGF.Auth.current(); if (!u) return []; return GIGF.DB.all('donations').filter((d) => d.userEmail === u.email.toLowerCase() || d.donorEmail.toLowerCase() === u.email.toLowerCase()); },
-    receiptHTML(d) {
-      const s = GIGF.DB.settings(), o = GIGF.ORG;
-      const row = (a, b) => `<tr><td style="padding:7px 10px;border:1px solid #ddd;background:#f6faf7;width:38%"><b>${a}</b></td><td style="padding:7px 10px;border:1px solid #ddd">${b}</td></tr>`;
-      return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${GIGF.esc(d.receiptNo)}</title>
-      <style>body{font-family:Arial,sans-serif;max-width:720px;margin:24px auto;color:#222}h1{color:#0f4d2a;margin:0}table{border-collapse:collapse;width:100%;margin:16px 0}
-      .demo{background:#fff7ed;border:1px dashed #ea580c;color:#9a3412;padding:8px 12px;border-radius:6px;font-size:13px}.btn{padding:10px 18px;background:#156637;color:#fff;border:0;border-radius:6px;cursor:pointer}@media print{.btn{display:none}}</style></head><body>
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #156637;padding-bottom:10px"><div><h1>${o.nameCaps}</h1><div style="font-size:13px">${o.address}<br>${o.email} · ${o.phones.map((p) => p.display).join(', ')}</div></div><img src="${location.origin + location.pathname.replace(/[^/]*$/, '')}assets/logo-emblem-192.png" width="72" alt=""></div>
-      <h2 style="margin-top:18px">Donation Receipt</h2>
-      ${d.demo ? '<div class="demo"><b>DEMO RECEIPT</b> — generated in test mode. No money was charged and this is not a valid tax document.</div>' : ''}
-      <table>${row('Receipt No.', GIGF.esc(d.receiptNo))}${row('Date', GIGF.fmtDate(d.createdAt))}${row('Donor Name', GIGF.esc(d.donorName))}${row('Email / Phone', GIGF.esc(d.donorEmail) + ' / ' + GIGF.esc(d.donorPhone))}${row('PAN', GIGF.esc(d.donorPan || '—'))}${row('Programme', GIGF.esc(d.program))}${row('Frequency', d.frequency === 'MONTHLY' ? 'Monthly' : 'One-time')}${row('Payment Method', GIGF.esc(d.method))}${row('Payment ID', GIGF.esc(d.paymentId))}${row('Amount', '<b>' + GIGF.inr(d.amount) + '</b>')}</table>
-      <p style="font-size:13px">${s.reg80G ? 'Registered under Section 80G: <b>' + GIGF.esc(s.reg80G) + '</b>. ' : ''}${s.reg12A ? 'Section 12A: <b>' + GIGF.esc(s.reg12A) + '</b>. ' : ''}${!s.reg80G && !s.reg12A ? '80G / 12A registration numbers have not yet been configured by the Foundation (Admin → Settings).' : ''}</p>
-      <p style="font-size:12px;color:#666">Thank you for supporting ${o.name}.</p><button class="btn" id="pbtn">Print / Save as PDF</button></body></html>`;
-    },
-    openReceipt(id) {
-      const d = GIGF.DB.get('donations', id); if (!d || !d.receiptNo) return false;
-      return GIGF.openPrint(this.receiptHTML(d));
-    }
   };
 
   /* ---------- Tickets (contact / payment issue / chat escalation) ---------- */
@@ -512,6 +601,38 @@
   /** a picture or video address that may be shown: inline uploaded pictures, or a safe address */
   GIGF.mediaUrl = (u) => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : GIGF.safeUrl(u, ''));
   GIGF.sortMedia = (list) => list.map((m, i) => [m, m.order == null ? 100000 + i : Number(m.order)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  if (window.gigfApplyPrefs) GIGF.applyPrefs = window.gigfApplyPrefs;
+  // after logging out, the Back button must not show a private page kept in memory
+  if (window.addEventListener) window.addEventListener('pageshow', (e) => { if (e.persisted && document.body && /^(dashboard|admin|settings)$/.test(document.body.dataset.page)) location.reload(); });
+  GIGF.programHref = (p) => 'program.html?p=' + encodeURIComponent(p.slug);
+  /** the awareness article behind each programme's "Get Awareness" button: [article, English, Kannada, Hindi] */
+  const AWARENESS = {
+    tree: ['trees-and-clean-air', 'Get Awareness About Tree Plantation', 'ವೃಕ್ಷಾರೋಪಣ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'वृक्षारोपण के बारे में जागरूकता पाएँ'],
+    cow: ['cow-protection-awareness', 'Get Awareness About Cow Protection', 'ಗೋ ರಕ್ಷಣೆ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'गौ संरक्षण के बारे में जागरूकता पाएँ'],
+    health: ['yoga-for-beginners', 'Get Awareness About Yoga', 'ಯೋಗ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'योग के बारे में जागरूकता पाएँ'],
+    skill: ['women-shg-basics', 'Get Awareness About Women Empowerment', 'ಮಹಿಳಾ ಸಬಲೀಕರಣ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'महिला सशक्तिकरण के बारे में जागरूकता पाएँ'],
+    community: ['community-development-awareness', 'Get Awareness About Community Development', 'ಸಮುದಾಯ ಅಭಿವೃದ್ಧಿ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'सामुदायिक विकास के बारे में जागरूकता पाएँ'],
+    sustainable: ['five-ways-to-save-environment', 'Get Awareness About Sustainable Living', 'ಸುಸ್ಥಿರ ಜೀವನ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'सतत जीवनशैली के बारे में जागरूकता पाएँ'],
+    lifestyle: ['healthy-lifestyle-awareness', 'Get Awareness About Healthy Lifestyle', 'ಆರೋಗ್ಯಕರ ಜೀವನಶೈಲಿ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'स्वस्थ जीवनशैली के बारे में जागरूकता पाएँ'],
+    values: ['human-values-awareness', 'Get Awareness About Human Values', 'ಮಾನವೀಯ ಮೌಲ್ಯಗಳು ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'मानवीय मूल्य के बारे में जागरूकता पाएँ'],
+    couples: ['couples-stress-awareness', 'Get Awareness About Stress Relief for Couples', 'ದಂಪತಿಗಳ ಒತ್ತಡ ನಿವಾರಣೆ ಬಗ್ಗೆ ಜಾಗೃತಿ ಪಡೆಯಿರಿ', 'दंपति तनाव मुक्ति के बारे में जागरूकता पाएँ']
+  };
+  GIGF.awarenessFor = (p) => {
+    const [slug, en, kn, hi] = AWARENESS[p.id] || [], a = slug && GIGF.DB.all('articles').find((x) => x.id === slug && x.status === 'PUBLISHED');
+    return a ? { href: 'article.html?a=' + encodeURIComponent(a.slug || a.id), label: GIGF.tr({ en, kn, hi }) } : null;
+  };
+  /** a programme's own pictures and videos, plus gallery items filed under it or under one of its events */
+  GIGF.programMedia = (p) => {
+    const events = new Set(GIGF.DB.all('events').filter((e) => e.program === p.id).map((e) => e.id));
+    const filed = GIGF.sortMedia(GIGF.DB.all('gallery')).filter((m) => m.category === p.id || events.has(m.eventId));
+    const own = (list, read) => (list || []).map((u) => ({ src: read(u), title: GIGF.tr(p.title) }));
+    const seen = new Set([GIGF.mediaUrl(p.img)]);
+    const unique = (m) => m.src && m.src !== '#' && !seen.has(m.src) && seen.add(m.src);
+    const photos = own(p.photos, GIGF.mediaUrl).concat(filed.filter((m) => m.type !== 'VIDEO').map((m) => ({ src: GIGF.mediaUrl(m.src), title: GIGF.tr(m.title) }))).filter(unique);
+    const videos = own(p.videos, (u) => GIGF.safeUrl(u, '')).concat(filed.filter((m) => m.type === 'VIDEO').map((m) => ({ src: GIGF.mediaUrl(m.src), title: GIGF.tr(m.title), uploaded: true }))).filter(unique)
+      .map((m) => Object.assign(m, { file: !!m.uploaded || /^(?!https?:).*\.(mp4|webm)$/i.test(m.src) }));   // other addresses are shown as a link
+    return { photos, videos };
+  };
   GIGF.today = today;
   load();
 })();

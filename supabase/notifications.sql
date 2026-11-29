@@ -1,4 +1,4 @@
--- Automatic e-mails. Run once, after schema.sql, admin-email-2step.sql, volunteers.sql and donations.sql.
+-- Automatic e-mails. Run once, after schema.sql, admin-email-2step.sql, volunteers.sql, donations.sql and donation-receipts.sql.
 -- 1) Run this file.  2) Deploy the function in supabase/functions/send-notifications and set its secrets.
 -- 3) Run the schedule at the bottom with your own values.
 -- Covers what is stored in the database: donations (UPI and offline) and volunteers. Messages and event registrations are not in the database yet.
@@ -18,19 +18,24 @@ create or replace function public.notify(to_email text, subject text, body text)
 $$;
 revoke execute on function public.notify(text, text, text) from public, anon, authenticated;
 
+alter table public.notification_queue add column if not exists donation_id uuid;   -- the sender attaches this donation's receipt PDF
+
 create or replace function public.on_donation_notify() returns trigger language plpgsql security definer set search_path = '' as $$
+declare ref text := coalesce(to_jsonb(new)->>'reference', '-'); why text := to_jsonb(new)->>'reject_reason';
 begin
   if tg_op = 'INSERT' and new.source = 'UPI_DIRECT' then
-    perform public.notify('ADMIN', 'UPI payment to verify', 'A donor reports a UPI payment of Rs ' || new.amount || ' (reference ' || coalesce(new.utr,'-') || '). Check the bank statement, then verify it in the admin portal.');
+    perform public.notify('ADMIN', 'UPI payment to verify', 'A donor reports a UPI payment of Rs ' || new.amount || ' (UTR ' || coalesce(new.utr,'-') || ', reference ' || ref || '). Check the bank statement, then verify it in the admin portal.');
+    perform public.notify(new.donor_email, 'Your payment is awaiting verification', 'Namaste ' || new.donor_name || ', we have noted your payment of Rs ' || new.amount || ' (reference ' || ref || '). It is awaiting verification. This is not a receipt. Your receipt follows after we confirm the money in our account.');
   end if;
-  if tg_op = 'INSERT' then
-    if new.status = 'CAPTURED' then
-      perform public.notify(new.donor_email, 'Donation receipt ' || coalesce(new.receipt_no,''), 'Namaste ' || new.donor_name || ', thank you for your donation of Rs ' || new.amount || '. Receipt number: ' || coalesce(new.receipt_no,'-') || '.');
+  if new.status = 'CAPTURED' and (tg_op = 'INSERT' or old.status is distinct from 'CAPTURED') then
+    if new.donor_email <> '' and (select count(*) from public.notification_queue q where q.donation_id = new.id) = 0 then   -- one receipt e-mail per donation
+      insert into public.notification_queue (to_email, subject, body, donation_id)
+      values (new.donor_email, 'Thank you - donation receipt ' || coalesce(new.receipt_no,''),
+        'Namaste ' || new.donor_name || ',' || chr(10) || chr(10) || 'Thank you for your kindness. We have confirmed your contribution of Rs ' || new.amount || ' to Green India Gokul Foundation. It supports our programmes and charitable activities.'
+        || chr(10) || chr(10) || 'Receipt number: ' || coalesce(new.receipt_no,'-') || chr(10) || 'Your receipt is attached when available, and is always in your dashboard on our website.', new.id);
     end if;
-  elsif new.status = 'CAPTURED' and old.status is distinct from 'CAPTURED' then
-    perform public.notify(new.donor_email, 'Donation receipt ' || coalesce(new.receipt_no,''), 'Namaste ' || new.donor_name || ', thank you for your donation of Rs ' || new.amount || '. Receipt number: ' || coalesce(new.receipt_no,'-') || '. You can download it from your dashboard.');
-  elsif new.status = 'FAILED' and old.status is distinct from 'FAILED' then
-    perform public.notify(new.donor_email, 'We could not confirm your payment', 'Namaste ' || new.donor_name || ', we could not find your payment of Rs ' || new.amount || ' in our account. If money left your bank, please contact us with the reference.');
+  elsif tg_op = 'UPDATE' and new.status = 'FAILED' and old.status is distinct from 'FAILED' then
+    perform public.notify(new.donor_email, 'We could not verify your payment', 'Namaste ' || new.donor_name || ', we could not verify your payment of Rs ' || new.amount || ' (reference ' || ref || ').' || coalesce(' Reason: ' || why, '') || ' If money left your bank, please contact us with the 12-digit UPI reference. No receipt has been issued.');
   end if;
   return null;
 end $$;

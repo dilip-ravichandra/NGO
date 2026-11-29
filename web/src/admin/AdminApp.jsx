@@ -13,7 +13,7 @@ import Donations from './Donations.jsx';
 import { Issues, Outbox, runTriage } from './Desk.jsx';
 import { Look, Settings, Audit } from './Settings.jsx';
 
-const NAV = [['dash', '📊', 'Dashboard', Dashboard], ['outbox', '📨', 'Messages to send', Outbox], ['issues', '🎫', 'Payment issues & inquiries', Issues], ['donations', '💚', 'Donations', Donations], ['volunteers', '🤝', 'Volunteers', Volunteers], ['events', '📅', 'Events', Events], ['news', '📰', 'News & updates', News], ['articles', '✍️', 'Articles', Articles], ['programs', '🌳', 'Programs', Programs], ['gallery', '🖼️', 'Gallery', Gallery], ['look', '🎨', 'Appearance', Look], ['testimonials', '💬', 'Testimonials', Testimonials], ['users', '👥', 'Users', Users], ['audit', '🔒', 'Audit log', Audit], ['settings', '⚙️', 'Settings', Settings]];
+const NAV = [['dash', '📊', 'Dashboard', Dashboard], ['outbox', '📨', 'Messages to send', Outbox], ['issues', '🎫', 'Payment issues & inquiries', Issues], ['donations', '💚', 'Donations', Donations], ['volunteers', '🤝', 'Volunteers', Volunteers], ['events', '📅', 'Events', Events], ['news', '📰', 'News & updates', News], ['articles', '✍️', 'Articles', Articles], ['programs', '🌳', 'Programs', Programs], ['gallery', '🖼️', 'Gallery', Gallery], ['look', '🎨', 'Appearance', Look], ['users', '👥', 'Users', Users], ['audit', '🔒', 'Audit log', Audit], ['settings', '⚙️', 'Settings', Settings]];
 const sectionFromAddress = () => { const h = location.hash.slice(1); return NAV.some((n) => n[0] === h) ? h : 'dash'; };
 
 /** what is shared with the database, and the one-time "copy the starter content" button */

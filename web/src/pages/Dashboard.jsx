@@ -84,15 +84,16 @@ function Donations({ u, goTab }) {
             <td>{G.fmtDate(d.createdAt)}</td><td>{d.program}</td><td><b>{G.inr(d.amount)}</b></td>
             <td>{d.frequency === 'MONTHLY' ? '🔁 Monthly' : 'One-time'}{d.cancelled && <> <span className="chip gray">stopped</span></>}</td>
             <td><Status s={d.status} /></td>
-            <td>{d.receiptNo ? <a href="#" data-rcpt={d.id} onClick={(e) => { e.preventDefault(); if (!G.Donations.openReceipt(d.id)) toast('Allow pop-ups to view the receipt', '⚠️'); }}>{d.receiptNo}</a> : '—'}</td>
+            <td>{d.receiptNo && d.status === 'CAPTURED' ? <a href="#" data-rcpt={d.id} onClick={(e) => { e.preventDefault(); G.Donations.openReceipt(d.id); }}>{'⬇ ' + d.receiptNo}</a> : '—'}</td>
             <td style={{ whiteSpace: 'nowrap' }}>
+              <button type="button" className="btn btn-primary btn-sm" data-view={d.id} onClick={() => G.donate.statusPopup(d.id)}>View status</button>{' '}
               {d.frequency === 'MONTHLY' && d.status === 'CAPTURED' && !d.cancelled && <><button type="button" className="btn btn-ghost btn-sm" onClick={() => stop(d)}>Stop monthly</button> </>}
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => issue(d)}>Report issue</button>
             </td>
           </tr>
         ))}
       </tbody></table></div>
-      <p style={{ fontSize: '.76rem', color: '#6b7280', marginTop: 8 }}>Receipts download as a PDF.</p>
+      <p style={{ fontSize: '.76rem', color: '#6b7280', marginTop: 8 }}>A receipt appears once we have verified your payment. Press “View status” to download, print or share it.</p>
     </>
   );
 }

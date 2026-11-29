@@ -75,7 +75,7 @@
     const check = () => {
       paint();
       const fresh = list(u).filter((n) => !known.has(n.id)); fresh.forEach((n) => known.add(n.id));
-      if (fresh.length && /ADMIN/.test(u.role) && document.body.dataset.page === 'admin' && 'Notification' in window && Notification.permission === 'granted') {
+      if (fresh.length && /ADMIN/.test(u.role) && document.body.dataset.page === 'admin' && 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('gigf_popups') !== 'off') {
         new Notification(fresh.length === 1 ? 'Green India Gokul Foundation' : fresh.length + ' new items', { body: fresh.slice(0, 3).map((n) => n.text).join('\n'), tag: 'gigf-admin' });
       }
     };

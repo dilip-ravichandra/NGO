@@ -74,31 +74,6 @@ function Videos() {
 }
 
 /** made-up examples shown only until the admin adds real ones. The "Sample" label must stay: donors must never take them as real. */
-const SAMPLE_VOICES = [
-  { id: 's1', sample: true, name: 'Asha', role: 'volunteer', text: 'Planting saplings with the team was the best Sunday I have had in a long time. Everything was well organised and easy to join.' },
-  { id: 's2', sample: true, name: 'Ravi', role: 'donor', text: 'I like that I can choose the programme my gift goes to, and find my receipt again whenever I need it.' },
-  { id: 's3', sample: true, name: 'Lakshmi', role: 'workshop participant', text: 'The skills session gave me the confidence to start stitching from home and to join a savings group.' }
-];
-
-function Voices() {
-  const real = G.DB.all('testimonials'), list = real.length ? real : SAMPLE_VOICES;
-  return (
-    <section className="section alt"><div className="wrap">
-      <div className="section-head reveal"><h3>Voices</h3></div>
-      <div className="grid g3" id="testi">
-        {list.map((x) => (
-          <blockquote key={x.id} className="card reveal card-body" style={{ fontStyle: 'italic' }}>
-            {x.sample && <><span className="chip warn" style={{ fontStyle: 'normal', marginBottom: 8 }}>Sample testimonial</span><br /></>}
-            {'“' + x.text + '”'}
-            <footer style={{ marginTop: 8, fontStyle: 'normal', fontWeight: 700, color: 'var(--primary-dark)' }}>{'— ' + x.name + (x.role ? ', ' + x.role : '')}</footer>
-          </blockquote>
-        ))}
-        {!real.length && <p style={{ gridColumn: '1/-1', color: '#6b7280', fontSize: '.82rem' }}>These are made-up examples to show the layout. Have you taken part in our work? <A to="contact.html">Share your experience</A>.</p>}
-      </div>
-    </div></section>
-  );
-}
-
 const Icon = ({ paths }) => <svg viewBox="0 0 48 48" width="62" height="62" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths }} />;
 
 export default function Home({ route }) {
@@ -134,7 +109,7 @@ export default function Home({ route }) {
 
       <section className="section" id="programsSection"><div className="wrap">
         <div className="section-head reveal"><h3>{t('home.programs')}</h3><A className="link-more" to="programs.html">{t('btn.viewall')}</A></div>
-        <div className="pillars-grid" id="pillars">{programsSorted().map((p) => <A key={p.id} className="pillar-card reveal" to={'programs.html#' + p.slug} style={{ textDecoration: 'none' }}><div className="pillar-icon-box" style={{ fontSize: '1.9rem' }}>{p.icon}</div><div className="pillar-title">{tr(p.title)}</div></A>)}</div>
+        <div className="pillars-grid" id="pillars">{programsSorted().map((p) => <A key={p.id} className="pillar-card reveal" to={G.programHref(p)} style={{ textDecoration: 'none' }}><div className="pillar-icon-box" style={{ fontSize: '1.9rem' }}>{p.icon}</div><div className="pillar-title">{tr(p.title)}</div></A>)}</div>
       </div></section>
 
       <section className="section" id="news"><div className="wrap">
@@ -159,8 +134,6 @@ export default function Home({ route }) {
           <div id="impact" className="power-stats">{stats.map((f) => <div key={f[2]} className="power-stat"><CountUp to={Number(f[0]) || 0} prefix={f[3] || ''} suffix={f[1] || ''} /><span>{f[2]}</span></div>)}</div></div>
         <Videos />
       </div></div></section>
-
-      <Voices />
 
       <section className="section essence" id="about"><div className="wrap">
         <div className="essence-head"><span id="essKicker">{word(WORDS.essKicker)}</span><h3 id="essTitle">{word(WORDS.essTitle)}</h3></div>

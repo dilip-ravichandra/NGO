@@ -7,3 +7,6 @@ client_secret*.json
 CLAUDE-SECURITY-*/
 # real secrets for Kubernetes / compose
 k8s/secrets.env
+
+# upload folder built for GoDaddy
+deploy/godaddy/upload/

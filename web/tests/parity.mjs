@@ -5,9 +5,9 @@ import { launch } from './browser.mjs';
 
 const OLD = process.env.OLD_URL || 'http://localhost:8099';
 const NEW = process.env.NEW_URL || 'http://localhost:4173';
-const PUBLIC = ['home', 'programs', 'events', 'gallery', 'awareness', 'article?a=only-one-earth', 'environment', 'contact', 'donate', 'volunteer', 'login', 'signup', 'reports', 'terms', 'privacy', 'event?e=ev-slug'];
+const PUBLIC = ['home', 'programs', 'events', 'gallery', 'awareness', 'article?a=only-one-earth', 'settings', 'contact', 'donate', 'volunteer', 'login', 'signup', 'reports', 'terms', 'privacy', 'event?e=ev-slug'];
 const SIGNED = ['dashboard', 'dashboard/donations', 'dashboard/events', 'dashboard/volunteer', 'dashboard/support', 'donate', 'volunteer', 'events'];
-const ADMIN = ['dash', 'outbox', 'issues', 'donations', 'volunteers', 'events', 'news', 'articles', 'programs', 'gallery', 'look', 'testimonials', 'users', 'settings'];
+const ADMIN = ['dash', 'outbox', 'issues', 'donations', 'volunteers', 'events', 'news', 'articles', 'programs', 'gallery', 'look', 'users', 'settings'];
 
 const snapshot = () => {
   const text = document.body.innerText + ' ' + [...document.querySelectorAll('input[placeholder], textarea[placeholder]')].map((e) => e.placeholder).join(' ');

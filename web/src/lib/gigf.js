@@ -13,7 +13,16 @@ import '../../../js/i18n-extra.js';
 import '../../../js/i18n-banner.js';
 import './bridge.js';
 import '../../../js/autotranslate.js';
+import '../../../js/settings.js';
 import '../../../js/notify.js';
+import '../../../js/vendor/qrcode.js';
+import '../../../js/mascot.js';
+import '../../../js/receipt.js';
+import '../../../js/upi.js';
+import '../../../js/awareness-scripts.js';
+import '../../../js/awareness-scenes.js';
+import '../../../js/awareness-audio.js';
+import '../../../js/awareness-video.js';
 
 export const G = window.GIGF;
 export const CFG = window.GIGF_CONFIG || {};

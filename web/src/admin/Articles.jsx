@@ -142,7 +142,7 @@ function view(a) {
 
 function sitemap() {
   const base = CFG.siteUrl || location.origin + location.pathname.replace(/[^/]*$/, '');
-  const pages = ['', 'programs.html', 'events.html', 'gallery.html', 'awareness.html', 'environment.html', 'volunteer.html', 'donate.html', 'contact.html', 'reports.html', 'terms.html', 'privacy.html'];
+  const pages = ['', 'programs.html', 'events.html', 'gallery.html', 'awareness.html', 'volunteer.html', 'donate.html', 'contact.html', 'reports.html', 'terms.html', 'privacy.html'].concat(G.DB.all('programs').filter((x) => x.active).map((x) => G.programHref(x)));
   const now = new Date(), live = G.DB.all('articles').filter((a) => a.status === 'PUBLISHED' || (a.status === 'SCHEDULED' && new Date(a.publishAt) <= now));
   const urls = pages.concat(live.map((a) => 'article.html?a=' + encodeURIComponent(a.slug || a.id)), G.DB.all('events').filter((e) => e.status !== 'DRAFT').map((e) => 'event.html?e=' + encodeURIComponent(e.slug)));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '  <url><loc>' + G.esc(base + u) + '</loc></url>').join('\n') + '\n</urlset>\n';

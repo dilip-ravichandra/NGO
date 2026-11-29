@@ -11,8 +11,13 @@
  *    published without a human clicking "Post".
  */
 const crypto = require('crypto');
-const { llm, configured } = require('./_llm');
+const base = require('./_llm');
 const { rateLimited, systemPrompt, ORG } = require('./_chat-core');
+
+// Admin tools can carry names and phone numbers, so they use Groq only, whatever backups the public chat has.
+const groqOnly = (env) => Object.assign({}, env, { LLM_PROVIDERS: 'groq' });
+const llm = (env, messages, opt) => base.llm(groqOnly(env), messages, opt);
+const configured = (env, kind) => base.configured(groqOnly(env), kind);
 
 function adminAuth(env, headers, loopback) {
   const tok = env.ADMIN_API_TOKEN;

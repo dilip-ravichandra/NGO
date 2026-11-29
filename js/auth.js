@@ -18,6 +18,7 @@
       $$('.auth-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === main));
       $('#authTitle').textContent = titles[name][0]; $('#authSub').textContent = titles[name][1];
       document.title = titles[name][0] + ' | Green India Gokul Foundation';
+      if (name === 'forgot') forgotStart();
       if (push && name !== 'forgot') history.replaceState(null, '', location.pathname.replace(/[^/]*$/, '') + '#' + main + (window.GIGF_SEARCH || ''));
       const first = $('input', panes[name]); first && setTimeout(() => first.focus(), 250);
     }
@@ -59,16 +60,16 @@
     $('#loginOtp').addEventListener('submit', async (e) => { e.preventDefault(); try { const u = await G.Auth.otpLogin(otpPhone || e.target.mobile.value, e.target.otp.value, otpTicket); go(u); } catch (err) { msg('loginMsg', err.message, 'error'); } });
     /* ---- Google ---- */
     (function google() {
-      const box = $('#googleBtns'), id = (window.GIGF_CONFIG || {}).googleClientId;
-      if (!id) { box.style.display = 'none'; const alt = box.previousElementSibling; if (alt && alt.classList.contains('a-alt')) alt.style.display = 'none'; return; }   // no client ID yet -> no dead button
+      const boxes = [$('#googleBtns'), $('#googleBtnsUp')], id = (window.GIGF_CONFIG || {}).googleClientId;   // Login tab and Sign Up tab
+      if (!id) { boxes.forEach((box) => [box.previousElementSibling, box, box.nextElementSibling].forEach((el) => { if (el && (el === box || el.matches('.a-alt, .g-note'))) el.style.display = 'none'; })); return; }   // no client ID yet -> no dead button
       const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
       sc.onload = () => {
-        box.innerHTML = '';
         google_ = window.google.accounts.id;
         google_.initialize({ client_id: id, callback: async (resp) => { try { const u = await G.Auth.googleLogin(resp.credential, role); go(u); } catch (err) { G.toast(err.message, '⚠️'); } } });
-        google_.renderButton(box, { theme: 'outline', size: 'large', width: Math.min(340, box.clientWidth || 340), text: 'continue_with' });
+        const width = Math.min(340, boxes[0].clientWidth || boxes[1].clientWidth || 340);   // the hidden tab has no width of its own
+        boxes.forEach((box) => { box.innerHTML = ''; google_.renderButton(box, { theme: 'outline', size: 'large', width, text: 'continue_with' }); });
       };
-      let google_; sc.onerror = () => { box.innerHTML = '<small>Google sign-in could not load. Check your connection.</small>'; };
+      let google_; sc.onerror = () => { boxes.forEach((box) => (box.innerHTML = '<small>Google sign-in could not load. Check your connection.</small>')); };
       document.head.appendChild(sc);
     })();
 
@@ -95,21 +96,52 @@
     const strongEnough = (v) => G.Auth.passwordIssues(v).length === 0;
     $('#signupForm').addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.target, btn = $('button[type=submit]', f);
+      const phoneErr = f.phone.closest('.a-field').querySelector('.err');
+      if (phoneErr.dataset.was) phoneErr.textContent = phoneErr.dataset.was;
       const ok = [fld(f.name, f.name.value.trim().length > 1), fld(f.email, email(f.email.value)), fld(f.phone, phone(f.phone.value)), fld(f.password, strongEnough(f.password.value)), fld(f.confirm, f.confirm.value === f.password.value && f.confirm.value.length > 0)].every(Boolean);
       const terms = f.terms.checked; $('#termsErr').style.display = terms ? 'none' : 'block';
       if (!ok || !terms) return msg('signupMsg', 'Please fix the highlighted fields.', 'error');
       busy(btn, true, 'Creating account…');
-      try { const u = await G.Auth.signup({ name: f.name.value.trim(), email: f.email.value, phone: f.phone.value.replace(/\D/g, '').slice(-10), password: f.password.value, role }); if (!u) { msg('signupMsg', 'Almost done! We e-mailed you a confirmation link. Open it, then log in here.', 'success'); busy(btn, false); return; } msg('signupMsg', 'Account created! Redirecting…', 'success'); go(u); } catch (err) { msg('signupMsg', err.message, 'error'); busy(btn, false); }
+      try { const u = await G.Auth.signup({ name: f.name.value.trim(), email: f.email.value, phone: f.phone.value.replace(/\D/g, '').slice(-10), password: f.password.value, role }); if (!u) { msg('signupMsg', 'Almost done! We e-mailed you a confirmation link. Open it, then log in here.', 'success'); busy(btn, false); return; } msg('signupMsg', 'Account created! Redirecting…', 'success'); go(u); } catch (err) {
+        msg('signupMsg', err.message, 'error'); busy(btn, false);
+        if (/^This mobile number is already registered/.test(err.message)) {   // say it next to the box too: the top of this long form may be off screen
+          phoneErr.dataset.was = phoneErr.dataset.was || phoneErr.textContent; phoneErr.textContent = 'This mobile number is already registered';
+          fld(f.phone, false); f.phone.focus({ preventScroll: true }); f.phone.scrollIntoView({ block: 'center' });
+        }
+      }
     });
 
-    /* ---- forgot password: the code is e-mailed by the server ---- */
-    let fgTicket = '';
+    /* ---- forgot password, one step at a time: e-mail -> code -> new password ---- */
+    var fgTicket = '', fgEmail = '', fgProof = '';   // var: show() may reach them before this line
+    function forgotStep(n) {
+      $('#forgotReq').style.display = n === 3 ? 'none' : '';
+      $('#forgotStep2').style.display = n === 2 ? '' : 'none';
+      $('#forgotStep3').style.display = n === 3 ? '' : 'none';
+    }
+    function forgotStart() {
+      fgTicket = fgEmail = fgProof = '';
+      $('#forgotCode').reset(); $('#forgotConf').reset(); $('#forgotMsg').className = 'a-msg';
+      $$('#forgotConf .pw-rules li').forEach((li) => li.classList.remove('ok', 'miss'));
+      forgotStep(1);
+    }
     $('#forgotReq').addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.target, btn = $('button[type=submit]', f); if (!fld(f.email, email(f.email.value))) return;
       busy(btn, true, 'Sending…');
-      try { const r = await G.Auth.codeSend('email', f.email.value, 'reset'); fgTicket = r.ticket; $('#forgotStep2').style.display = ''; msg('forgotMsg', r.devCode ? `LOCAL TEST MODE: code is ${r.devCode}` : 'We e-mailed a code to ' + f.email.value.trim() + '. Check your inbox (and spam). It is valid for 10 minutes.', 'info'); } catch (err) { msg('forgotMsg', err.message, 'error'); }
+      try { const to = f.email.value, r = await G.Auth.codeSend('email', to, 'reset'); fgTicket = r.ticket; fgEmail = to; $('#forgotCode').reset(); forgotStep(2); msg('forgotMsg', r.devCode ? `LOCAL TEST MODE: code is ${r.devCode}` : 'We e-mailed a code to ' + to.trim() + '. Check your inbox (and spam). It is valid for 10 minutes.', 'info'); } catch (err) { msg('forgotMsg', err.message, 'error'); }
       busy(btn, false);
     });
-    $('#forgotConf').addEventListener('submit', async (e) => { e.preventDefault(); const f = e.target, em = $('#forgotReq').email.value; if (!fld(f.pw, strongEnough(f.pw.value))) return; try { await G.Auth.resetPassword(em, f.code.value.trim(), fgTicket, f.pw.value); G.toast('Password updated — please sign in.', '✅'); show('login', true); } catch (err) { msg('forgotMsg', err.message, 'error'); } });
+    $('#forgotCode').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target, btn = $('button[type=submit]', f), code = f.code.value.trim();
+      if (!/^\d{6,10}$/.test(code)) return msg('forgotMsg', 'Enter the code from your email.', 'error');
+      busy(btn, true, 'Checking…');
+      try { fgProof = await G.Auth.resetCheck(fgEmail, code, fgTicket); forgotStep(3); msg('forgotMsg', 'Code accepted. Now choose a new password.', 'success'); } catch (err) { msg('forgotMsg', err.message, 'error'); }
+      busy(btn, false);
+    });
+    $('#forgotConf').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target, btn = $('button[type=submit]', f); if (!fld(f.pw, strongEnough(f.pw.value))) return;
+      busy(btn, true, 'Saving…');
+      try { await G.Auth.resetPassword(fgEmail, fgProof, f.pw.value); G.toast('Password updated — please sign in.', '✅'); show('login', true); } catch (err) { msg('forgotMsg', err.message, 'error'); }
+      busy(btn, false);
+    });
   });
 })();

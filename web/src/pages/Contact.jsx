@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { G, t } from '../lib/gigf.js';
 import { V, check, isOk, formValues } from '../lib/validate.js';
 import { toast } from '../ui/feedback.jsx';
-import { PageHero, Field } from '../ui/common.jsx';
+import { PageHero, Field, Copy, Phone } from '../ui/common.jsx';
+import { A } from '../ui/nav.jsx';
 
 const SUBJECTS = ['General enquiry', 'CSR / corporate partnership', 'Goshala visit', 'Organise a plantation in my area', 'Volunteer opportunities'];
 
@@ -28,9 +29,11 @@ export default function Contact() {
     <>
       <PageHero title={t('page.contact')} lead="We would love to hear from you." />
       <section className="section"><div className="wrap"><div className="grid g4" id="contactTiles">
-        <div className="card contact-tile reveal"><span className="e">📞</span><h4>Helpline</h4>{o.phones.map((p) => <div key={p.tel}><a href={'tel:' + p.tel}>{p.display}</a></div>)}</div>
+        <div className="card contact-tile reveal"><span className="e">📞</span><h4>Helpline</h4>{o.phones.map((p) => <div key={p.display} data-notr=""><Phone p={p} /></div>)}</div>
         <div className="card contact-tile reveal"><span className="e">✉️</span><h4>Email</h4><a href={'mailto:' + o.email} style={{ wordBreak: 'break-all' }}>{o.email}</a></div>
-        <div className="card contact-tile reveal"><span className="e">💬</span><h4>WhatsApp</h4>{o.phones.map((p) => <div key={p.wa}><a target="_blank" rel="noopener" href={`https://wa.me/${p.wa}?text=${hello}`}>{'Chat on ' + p.display}</a></div>)}</div>
+        <div className="card contact-tile reveal"><span className="e">💬</span><h4>WhatsApp</h4>{o.phones.filter((p) => p.wa).map((p) => <div key={p.wa}><a target="_blank" rel="noopener" href={`https://wa.me/${p.wa}?text=${hello}`}>{'Chat on ' + p.display}</a></div>)}</div>
+        <div className="card contact-tile reveal"><span className="e">🏦</span><h4>UPI / Banking</h4><div data-notr=""><b>{o.banking}</b><Copy value={o.banking} /></div>
+          {!G.upi.details().dummy && <div data-notr="" style={{ wordBreak: 'break-all' }}>{G.upi.details().id}<Copy value={G.upi.details().id} /></div>}<A to="donate.html">Donate by UPI →</A></div>
         <div className="card contact-tile reveal"><span className="e">📍</span><h4>Office</h4><div style={{ fontSize: '.84rem' }}>{o.address}</div><a href={o.mapLink} target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
       </div></div></section>
       <section className="section alt"><div className="wrap"><div className="grid g2" style={{ alignItems: 'start' }}>

@@ -5,7 +5,7 @@ export default function PrivacyText() {
 <h3>{"What we collect"}</h3>
 <ul>
 <li>{"Account details: name, email, mobile number and role. Passwords are handled by our sign-in provider."}</li>
-<li>{"Donations: amount, programme, payment reference and, if you give it, your PAN for the receipt."}</li>
+<li>{"Donations: your name, email, mobile number, amount, any message, the donation reference, the UPI transaction ID and, if you give it, your PAN for the receipt. Receipts are stored privately: only you and authorised staff can open yours."}</li>
 <li>{"Volunteering: the details in your application and the ID proof you upload. Please upload a masked copy of Aadhaar."}</li>
 <li>{"Event registrations, messages you send us and chat questions."}</li>
 </ul>
@@ -15,12 +15,12 @@ export default function PrivacyText() {
 <ul>
 <li>{"Some information is stored in your own browser, and some in our database hosted by Supabase."}</li>
 <li>{"Uploaded ID proofs in our database can be opened only by authorised staff."}</li>
-<li>{"Chat questions, and page text when you choose another language, may be sent to AI service providers to produce a reply or translation. Do not type sensitive information into the chat."}</li>
+<li>{"Chat questions, and page text when you choose another language, may be sent to AI service providers (Groq, with Google Gemini as a backup) to produce a reply or translation. Google may use content sent to its free backup to improve its products. Our staff may also use Groq, not Google, to sort messages and fill in forms, which can include names and contact details. Do not type sensitive information into the chat."}</li>
 <li>{"Google (sign-in, maps and fonts) and our email provider receive what they need to provide those services."}</li>
 </ul>
 <h3>{"Your choices"}</h3>
 <p>{"You may ask us to see, correct or delete your information. Some donation records may have to be kept by law. You can clear data stored in your browser from its settings."}</p>
 <h3>{"Contact"}</h3>
-<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone +91 93412 29667."}</p>
+<p>{"Green India Gokul Foundation, No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru – 560016. Email"}{" "}<a href={"mailto:greenindiagokulfoundation@gmail.com"}>{"greenindiagokulfoundation@gmail.com"}</a>{", phone 9483563647 / 9483563847."}</p>
   </article>);
 }

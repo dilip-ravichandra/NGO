@@ -34,28 +34,39 @@ function Busy({ busy, text, children }) {
   return busy ? <><span className="spinner" /> {text}</> : children;
 }
 
-function GoogleButton({ role, done }) {
+// one Google script and one initialize() for both tabs
+let googleReady = null;
+let onGoogle = null;
+function loadGoogle(id) {
+  googleReady = googleReady || new Promise((resolve, reject) => {
+    const start = () => { window.google.accounts.id.initialize({ client_id: id, callback: (resp) => onGoogle(resp) }); resolve(); };
+    if (window.google) return start();
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
+    script.onload = start;
+    script.onerror = () => { googleReady = null; script.remove(); reject(new Error('load')); };
+    document.head.appendChild(script);
+  });
+  return googleReady;
+}
+
+function GoogleButton({ boxId = 'googleBtns', role, done, note }) {
   const box = useRef(null);
   const roleRef = useRef(role);
   roleRef.current = role;
   useEffect(() => {
     const id = CFG.googleClientId;
     if (!id) return;
-    const render = () => {
-      if (!box.current || !window.google) return;
+    onGoogle = async (resp) => { try { done(await G.Auth.googleLogin(resp.credential, roleRef.current)); } catch (err) { toast(err.message, '⚠️'); } };
+    loadGoogle(id).then(() => {
+      if (!box.current) return;
+      const pane = box.current.closest('.auth-card').querySelector('.auth-pane.on');   // the hidden tab has no width of its own
       box.current.textContent = '';
-      window.google.accounts.id.initialize({ client_id: id, callback: async (resp) => { try { done(await G.Auth.googleLogin(resp.credential, roleRef.current)); } catch (err) { toast(err.message, '⚠️'); } } });
-      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', width: Math.min(340, box.current.clientWidth || 340), text: 'continue_with' });
-    };
-    if (window.google) { render(); return; }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
-    script.onload = render;
-    script.onerror = () => { if (box.current) box.current.textContent = 'Google sign-in could not load. Check your connection.'; };
-    document.head.appendChild(script);
+      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', width: Math.min(340, (pane && pane.clientWidth) || 340), text: 'continue_with' });
+    }, () => { if (box.current) box.current.textContent = 'Google sign-in could not load. Check your connection.'; });
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!CFG.googleClientId) return null;   // no client ID yet -> no dead button
-  return <><div className="a-alt">or</div><div id="googleBtns" ref={box}><button type="button" className="a-ghost">🇬 Continue with Google</button></div></>;
+  return <><div className="a-alt">or</div><div id={boxId} ref={box}><button type="button" className="a-ghost">🇬 Continue with Google</button></div>{note}</>;
 }
 
 export default function Auth({ route }) {
@@ -72,12 +83,14 @@ export default function Auth({ route }) {
   const [signupMsg, setSignupMsg] = useState(notice);
   const [forgotMsg, setForgotMsg] = useState(null);
   const [marks, setMarks] = useState({});
+  const [phoneTaken, setPhoneTaken] = useState(false);
   const [busy, setBusy] = useState('');
   const [terms, setTerms] = useState(true);
   const [pw, setPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [otp, setOtp] = useState(null);       // { ticket, email }
-  const [reset, setReset] = useState(null);   // { ticket, email }
+  const [reset, setReset] = useState(null);   // { ticket, email, proof? } - proof appears once the code is accepted
+  const [round, setRound] = useState(0);      // bumping it empties the code and new-password boxes
   const first = useRef(null);
 
   useEffect(() => { setPane(wanted); setMarks({}); }, [wanted]);
@@ -92,6 +105,7 @@ export default function Auth({ route }) {
 
   const show = (name) => {
     setPane(name); setMarks({});
+    if (name === 'forgot') { setReset(null); setForgotMsg(null); setNewPw(''); setRound((n) => n + 1); }
     if (name !== 'forgot') history.replaceState(null, '', '#' + name + route.search);
   };
   const done = (user) => {
@@ -122,6 +136,7 @@ export default function Auth({ route }) {
   const signup = async (e) => {
     e.preventDefault();
     const f = e.target.elements;
+    setPhoneTaken(false);
     const ok = mark({ name: V.req(f.name.value), email: V.email(f.email.value), phone: V.phone(f.phone.value), password: strong(f.password.value), confirm: f.confirm.value === f.password.value && f.confirm.value.length > 0 });
     setTerms(f.terms.checked);
     if (!ok || !f.terms.checked) return setSignupMsg({ type: 'error', text: 'Please fix the highlighted fields.' });
@@ -130,21 +145,37 @@ export default function Auth({ route }) {
       const user = await G.Auth.signup({ name: f.name.value.trim(), email: f.email.value, phone: f.phone.value.replace(/\D/g, '').slice(-10), password: f.password.value, role });
       if (!user) { setSignupMsg({ type: 'success', text: 'Almost done! We e-mailed you a confirmation link. Open it, then log in here.' }); setBusy(''); return; }
       setSignupMsg({ type: 'success', text: 'Account created! Redirecting…' }); done(user);
-    } catch (err) { setSignupMsg({ type: 'error', text: err.message }); setBusy(''); }
+    } catch (err) {
+      setSignupMsg({ type: 'error', text: err.message }); setBusy('');
+      if (/^This mobile number is already registered/.test(err.message)) {   // say it next to the box too: the top of this long form may be off screen
+        setPhoneTaken(true); mark({ phone: false });
+        f.phone.focus({ preventScroll: true }); f.phone.scrollIntoView({ block: 'center' });
+      }
+    }
   };
   const askReset = async (e) => {
     e.preventDefault();
     const email = e.target.elements.email.value;
     if (!mark({ fEmail: V.email(email) })) return;
     setBusy('forgot');
-    try { const r = await G.Auth.codeSend('email', email, 'reset'); setReset({ ticket: r.ticket, email }); setForgotMsg({ type: 'info', text: r.devCode ? `LOCAL TEST MODE: code is ${r.devCode}` : 'We e-mailed a code to ' + email.trim() + '. Check your inbox (and spam). It is valid for 10 minutes.' }); } catch (err) { setForgotMsg({ type: 'error', text: err.message }); }
+    try { const r = await G.Auth.codeSend('email', email, 'reset'); setReset({ ticket: r.ticket, email }); setRound((n) => n + 1); setForgotMsg({ type: 'info', text: r.devCode ? `LOCAL TEST MODE: code is ${r.devCode}` : 'We e-mailed a code to ' + email.trim() + '. Check your inbox (and spam). It is valid for 10 minutes.' }); } catch (err) { setForgotMsg({ type: 'error', text: err.message }); }
+    setBusy('');
+  };
+  const verifyReset = async (e) => {
+    e.preventDefault();
+    const code = e.target.elements.code.value.trim();
+    if (!/^\d{6,10}$/.test(code)) return setForgotMsg({ type: 'error', text: 'Enter the code from your email.' });
+    setBusy('verify');
+    try { const proof = await G.Auth.resetCheck(reset.email, code, reset.ticket); setReset({ ...reset, proof }); setForgotMsg({ type: 'success', text: 'Code accepted. Now choose a new password.' }); } catch (err) { setForgotMsg({ type: 'error', text: err.message }); }
     setBusy('');
   };
   const doReset = async (e) => {
     e.preventDefault();
     const f = e.target.elements;
     if (!mark({ fPw: strong(f.pw.value) })) return;
-    try { await G.Auth.resetPassword(reset.email, f.code.value.trim(), reset.ticket, f.pw.value); toast('Password updated — please sign in.', '✅'); show('login'); } catch (err) { setForgotMsg({ type: 'error', text: err.message }); }
+    setBusy('reset');
+    try { await G.Auth.resetPassword(reset.email, reset.proof, f.pw.value); toast('Password updated — please sign in.', '✅'); show('login'); } catch (err) { setForgotMsg({ type: 'error', text: err.message }); }
+    setBusy('');
   };
 
   const main = pane === 'signup' ? 'signup' : 'login';
@@ -197,7 +228,7 @@ export default function Auth({ route }) {
             </div></div>
             <AField label="Full name" icon="👤" error="Please enter your name" state={marks.name}><input name="name" placeholder="Your full name" autoComplete="name" /></AField>
             <AField label="Email" icon="✉️" error="Enter a valid email" state={marks.email}><input name="email" type="email" placeholder="you@example.com" autoComplete="email" /></AField>
-            <AField label="Mobile number" icon="📱" error="Enter a valid 10-digit mobile" state={marks.phone}><input name="phone" inputMode="tel" placeholder="9XXXXXXXXX" autoComplete="tel" /></AField>
+            <AField label="Mobile number" icon="📱" error={phoneTaken ? 'This mobile number is already registered' : 'Enter a valid 10-digit mobile'} state={marks.phone}><input name="phone" inputMode="tel" placeholder="9XXXXXXXXX" autoComplete="tel" /></AField>
             <AField label="Password" icon="🔒" error={PW_ERROR} state={marks.password} extra={<>
               <div className="pw-meter">{[0, 1, 2, 3].map((i) => <i key={i} style={{ background: i < level ? colour : '#e5e7eb' }} />)}</div>
               <div className="pw-hint" id="pwLabel" style={passed === 4 ? { color: '#16a34a' } : undefined}>{!pw ? 'Create a strong password' : passed === 4 ? '✔ Strong password' : ['', 'Weak', 'Fair', 'Almost there'][Math.max(1, passed)] + ' — meet all 4 rules below'}</div>
@@ -208,20 +239,26 @@ export default function Auth({ route }) {
             <div id="termsErr" style={{ display: terms ? 'none' : 'block', color: '#dc2626', fontSize: '.74rem', marginBottom: 8 }}>Please accept to continue</div>
             <button className="a-btn orange" type="submit" style={{ marginTop: 10 }} disabled={busy === 'signup'}><Busy busy={busy === 'signup'} text="Creating account…">Create Account →</Busy></button>
           </form>
+          <GoogleButton boxId="googleBtnsUp" role={role} done={done} note={<p className="g-note" style={{ fontSize: '.74rem', textAlign: 'center', color: 'var(--text-light)', margin: '8px 0 0' }}>By continuing with Google you agree to the <A to="terms.html" target="_blank" rel="noopener">Terms</A> & <A to="privacy.html" target="_blank" rel="noopener">Privacy Policy</A></p>} />
           <p className="auth-foot">Already registered? {switchLink('login', 'Sign in', { color: 'var(--primary)', fontWeight: 700 })}</p>
         </div>
 
         <div className={'auth-pane' + (pane === 'forgot' ? ' on' : '')} id="paneForgot">
           <Msg msg={forgotMsg} id="forgotMsg" />
-          <form id="forgotReq" noValidate onSubmit={askReset}>
+          <form id="forgotReq" noValidate onSubmit={askReset} style={reset && reset.proof ? { display: 'none' } : undefined}>
             <AField label="Registered email" icon="✉️" error="Enter a valid email" state={marks.fEmail}><input name="email" type="email" placeholder="you@example.com" /></AField>
             <button className="a-ghost" type="submit" disabled={busy === 'forgot'}><Busy busy={busy === 'forgot'} text="Sending…">Send reset code</Busy></button>
           </form>
-          <form id="forgotConf" noValidate onSubmit={doReset}>
-            <div id="forgotStep2" style={{ display: reset ? undefined : 'none', marginTop: 14 }}>
-              <AField label="Reset code" icon="🔢"><input name="code" inputMode="numeric" maxLength={10} /></AField>
+          <form id="forgotCode" key={'code' + round} noValidate onSubmit={verifyReset}>
+            <div id="forgotStep2" style={{ display: reset && !reset.proof ? undefined : 'none', marginTop: 14 }}>
+              <AField label="Reset code" icon="🔢"><input name="code" inputMode="numeric" maxLength={10} autoComplete="one-time-code" /></AField>
+              <button className="a-btn" type="submit" disabled={busy === 'verify'}><Busy busy={busy === 'verify'} text="Checking…">Verify code</Busy></button>
+            </div>
+          </form>
+          <form id="forgotConf" key={'pw' + round} noValidate onSubmit={doReset}>
+            <div id="forgotStep3" style={{ display: reset && reset.proof ? undefined : 'none', marginTop: 14 }}>
               <AField label="New password" icon="🔒" error={PW_ERROR} state={marks.fPw} extra={<Rules value={newPw} />}><input id="fgPw" name="pw" type="password" autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></AField>
-              <button className="a-btn" type="submit">Update password</button>
+              <button className="a-btn" type="submit" disabled={busy === 'reset'}><Busy busy={busy === 'reset'} text="Saving…">Update password</Busy></button>
             </div>
           </form>
           <p className="auth-foot">{switchLink('login', '← Back to sign in', { color: 'var(--primary)', fontWeight: 700 })}</p>

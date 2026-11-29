@@ -11,7 +11,8 @@ The old plain HTML site in the repository root still works and is still the live
 | `npm run dev` | development, http://localhost:5173 |
 | `npm run build` | production files in `web/dist` |
 | `npm run preview` | try the production files, http://localhost:4173 |
-| `npm test` | unit tests, then browser journeys (needs Google Chrome) |
+| `npm test` | unit tests, database rule tests, then browser journeys (needs Google Chrome) |
+| `npm run test:db` | the Supabase SQL files on a real Postgres engine: who may change a donation, receipts, limits |
 | `node tests/parity.mjs` | compares every page with the old site (see the top of the file) |
 
 The chat assistant, translation, admin AI helpers and e-mailed codes need the API server too:
@@ -22,6 +23,8 @@ run `node dev-server.js` in the repository root (port 8081). `dev` and `preview`
 - **React (`web/src`)**: every screen, popup and menu.
 - **Shared plain JavaScript (repository `js/`)**: data storage, login, Supabase sync, donation and ticket records,
   translations. Both sites use the same files, so a rule changed there changes both.
+- **The donation screens** are one shared script, `js/upi.js` (with `receipt.js`, `mascot.js`, `donations-admin.js`):
+  `src/pages/Donate.jsx` only gives it a place on the page.
 - **Shared styling and pictures**: `css/`, `assets/`, `gallery/`.
 - **`web/src/content/`**: translated text and banner markup copied from the old site.
 
@@ -38,7 +41,7 @@ Pages are still drawn in the browser, as before. Server-side rendering would nee
 `web/dist` is a static site. The live site, the Dockerfile, Kubernetes files and Vercel settings still serve the old
 one. To switch: publish `web/dist` (for GitHub Pages use a build workflow), keep the `api/` functions for the AI
 features, then remove the old HTML files and `js/layout.js`, `pages.js`, `extra.js`, `admin.js`, `auth.js`,
-`dashboard.js`, `campaign.js`, `upi.js`, `urls.js`. Keep the shared files listed in `src/lib/gigf.js`.
+`dashboard.js`, `campaign.js`, `urls.js`. Keep the shared files listed in `src/lib/gigf.js`.
 Note: the build reads titles from the old HTML files (`plugins/site-files.js`), so change that first.
 
 ## Not covered by the tests

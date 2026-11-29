@@ -15,36 +15,17 @@
   const upcoming = () => G.DB.all('events').filter((e) => e.status === 'UPCOMING').sort((a, b) => a.date.localeCompare(b.date));
   const regCount = (id) => G.DB.all('registrations').filter((r) => r.eventId === id);
   const emptyBox = (icon, msg) => `<div class="empty"><span class="e">${icon}</span>${msg}</div>`;
-  const SAMPLE_VOICES = [
-    { sample: true, name: 'Asha', role: 'volunteer', text: 'Planting saplings with the team was the best Sunday I have had in a long time. Everything was well organised and easy to join.' },
-    { sample: true, name: 'Ravi', role: 'donor', text: 'I like that I can choose the programme my gift goes to, and find my receipt again whenever I need it.' },
-    { sample: true, name: 'Lakshmi', role: 'workshop participant', text: 'The skills session gave me the confidence to start stitching from home and to join a savings group.' }
-  ];
 
   /* ---------- shared renderers ---------- */
-  function programCard(p, opts) {
+  function programCard(p) {
+    const href = G.programHref(p);
     return `<article class="card lift prog-card reveal" id="${p.slug}" data-id="${p.id}">
-      <div class="img" style="background-image:url('${esc(progPic(p.img))}')"><span class="ico">${p.icon}</span></div>
-      <div class="card-body"><h4>${esc(tr(p.title))}</h4><p>${esc(tr(p.tagline))}</p>
-        <div class="prog-detail">${progDetail(p)}</div>
-        <button class="btn btn-ghost btn-sm" data-toggle style="margin-top:12px;align-self:flex-start">${t('btn.know')} →</button></div></article>`;
+      <a class="img" href="${href}" aria-label="${esc(tr(p.title))}" style="background-image:url('${esc(progPic(p.img))}')">${progPic(p.img) ? `<img src="${esc(progPic(p.img))}" alt="" loading="lazy">` : ''}<span class="ico">${p.icon}</span></a>
+      <div class="card-body"><h4><a href="${href}">${esc(tr(p.title))}</a></h4><p>${esc(tr(p.tagline))}</p>
+        <div class="prog-btns"><a class="btn btn-ghost btn-sm" href="${href}">${t('btn.know')} →</a>${awarenessBtn(p, 'btn-sm')}</div></div></article>`;
   }
+  const awarenessBtn = (p, size) => { const a = G.awarenessFor(p); return a ? `<a class="btn btn-primary ${size || ''} aware-btn" data-notr href="${esc(a.href)}">📰 ${esc(a.label)}</a>` : ''; };
   const progPic = (u) => (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : G.safeUrl(u, ''));
-  function progMedia(p) {
-    const photos = (p.photos || []).map(progPic).filter(Boolean), vids = (p.videos || []).map((u) => G.safeUrl(u, '')).filter(Boolean);
-    if (!photos.length && !vids.length) return '';
-    return '<div class="prog-media">' + photos.map((u) => `<img src="${esc(u)}" alt="${esc(tr(p.title))}" loading="lazy">`).join('') +
-      vids.map((u) => (/^(?!https?:).*\.mp4$/i.test(u) ? `<video src="${esc(u)}#t=0.6" controls preload="metadata" playsinline></video>` : `<a class="link-more" href="${esc(u)}" target="_blank" rel="noopener">▶ Watch video</a>`)).join('') + '</div>';
-  }
-  function progDetail(p) {
-    const evs = upcoming().filter((e) => e.program === p.id).slice(0, 2);
-    return `<p style="color:#374151;margin-bottom:8px">${esc(tr(p.desc))}</p>
-      <ul>${(p.initiatives || []).map((i) => `<li>${esc(tr(i))}</li>`).join('')}</ul>
-      ${progMedia(p)}
-      ${p.impact && p.impact.length ? '<div class="impact-row">' + p.impact.map((m) => `<span><b>${esc(m.value)}</b> ${esc(m.label)}</span>`).join('') + '</div>' : ''}
-      ${evs.length ? '<div style="font-size:.82rem;margin:8px 0"><b>📅 ' + t('home.events') + ':</b> ' + evs.map((e) => `<a href="events.html#${e.slug}">${esc(tr(e.title))} (${G.fmtDate(e.date, { day: 'numeric', month: 'short' })})</a>`).join(', ') + '</div>' : ''}
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-orange btn-sm" href="donate.html?program=${p.id}">💚 ${t('btn.donateprog')}</a><a class="btn btn-primary btn-sm" href="volunteer.html?program=${p.id}">🤝 ${t('btn.volprog')}</a></div>`;
-  }
   const safePoster = (u) => (typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');   // only real inline images are ever rendered
   function eventCard(e, compact) {
     const d = new Date(e.date), regs = regCount(e.id).length, left = Math.max(0, e.capacity - regs), pct = Math.min(100, Math.round((regs / e.capacity) * 100));
@@ -229,7 +210,7 @@
     // quick access
     html($('#quick'), [['programs.html', '🌳', 'nav.programs'], ['events.html', '📅', 'nav.events'], ['donate.html', '💚', 'btn.donate'], ['volunteer.html', '🤝', 'nav.volunteer']].map((q) => `<a href="${q[0]}" class="reveal"><span class="e">${q[1]}</span>${t(q[2])}</a>`).join(''));
     // pillars
-    html($('#pillars'), G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map((p) => `<a class="pillar-card reveal" href="programs.html#${p.slug}" style="text-decoration:none"><div class="pillar-icon-box" style="font-size:1.9rem">${p.icon}</div><div class="pillar-title">${esc(tr(p.title))}</div></a>`).join(''));
+    html($('#pillars'), G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map((p) => `<a class="pillar-card reveal" href="${G.programHref(p)}" style="text-decoration:none"><div class="pillar-icon-box" style="font-size:1.9rem">${p.icon}</div><div class="pillar-title">${esc(tr(p.title))}</div></a>`).join(''));
     // news
     const posted = live.filter((e) => e.createdAt), topEv = posted.concat(live.filter((e) => !e.createdAt)).slice(0, Math.max(3, posted.length));
     const topNews = news.filter((n) => !(n.title && n.title.en === 'Our new website is live')).slice(0, Math.max(0, 3 - topEv.length));
@@ -239,7 +220,7 @@
     html($('#homeEvents'), upcoming().slice(0, 3).map((e) => eventCard(e, true)).join('') || emptyBox('📅', 'No upcoming events right now.'));
     // wide gallery strip
     G.Slideshow($('#galleryStrip'), G.DB.all('gallery').filter((g) => g.featured).slice(0, 8));
-    // impact + testimonials (CMS-managed; no hard-coded figures)
+    // impact figures (CMS-managed; no hard-coded figures)
     // moving numbers: figures the admin typed in Settings come first; the rest are counted from the site itself (nothing is invented)
     const own = (G.DB.settings().impact || []).map((m) => { const mm = String(m.value).match(/^([^\d]*)([\d,\.]+)(.*)$/); return mm ? [Number(mm[2].replace(/,/g, '')), mm[3], m.label, mm[1]] : [0, m.value, m.label, '']; });
     const progs = G.DB.all('programs').filter((p) => p.active);
@@ -281,21 +262,47 @@
         ['Giving back', 'ಸಮಾಜಕ್ಕೆ ಮರಳಿ', 'समाज को लौटाना', 'சமூகத்திற்குத் திருப்பி', 'సమాజానికి తిరిగి', 'സമൂഹത്തിന് തിരികെ'],
         ['Join as a volunteer, take part in an event or support a programme.', 'ಸ್ವಯಂಸೇವಕರಾಗಿ ಸೇರಿ, ಕಾರ್ಯಕ್ರಮದಲ್ಲಿ ಭಾಗವಹಿಸಿ ಅಥವಾ ಯೋಜನೆಗೆ ಬೆಂಬಲ ನೀಡಿ.', 'स्वयंसेवक बनें, आयोजन में भाग लें या किसी कार्यक्रम का सहयोग करें।', 'தன்னார்வலராக இணையுங்கள், நிகழ்வில் பங்கேற்கவும் அல்லது திட்டத்தை ஆதரிக்கவும்.', 'వాలంటీర్‌గా చేరండి, ఈవెంట్‌లో పాల్గొనండి లేదా కార్యక్రమానికి మద్దతివ్వండి.', 'സന്നദ്ധ പ്രവർത്തകനായി ചേരൂ, പരിപാടിയിൽ പങ്കെടുക്കൂ, അല്ലെങ്കിൽ ഒരു പദ്ധതിയെ പിന്തുണയ്ക്കൂ.']]
     ].map((c) => `<article class="essence-card reveal">${c[0]}<h4>${word(c[1])}</h4><p>${word(c[2])}</p></article>`).join(''));
-    // until real ones are added in Admin, show made-up examples. The "Sample" label must stay: donors must never take them as real.
-    const real = G.DB.all('testimonials'), ts = real.length ? real : SAMPLE_VOICES;
-    html($('#testi'), ts.map((x) => `<blockquote class="card reveal card-body" style="font-style:italic">${x.sample ? '<span class="chip warn" style="font-style:normal;margin-bottom:8px">Sample testimonial</span><br>' : ''}“${esc(x.text)}”<footer style="margin-top:8px;font-style:normal;font-weight:700;color:var(--primary-dark)">— ${esc(x.name)}${x.role ? ', ' + esc(x.role) : ''}</footer></blockquote>`).join('') +
-      (real.length ? '' : '<p style="grid-column:1/-1;color:#6b7280;font-size:.82rem">These are made-up examples to show the layout. Have you taken part in our work? <a href="contact.html">Share your experience</a>.</p>'));
   }
 
   /* =====================================================================
      PROGRAMS
      ===================================================================== */
   function initPrograms() {
-    const g = $('#progGrid');
-    html(g, G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map(programCard).join(''));
-    g.addEventListener('click', (e) => { const b = e.target.closest('[data-toggle]'); if (b) b.closest('.prog-card').classList.toggle('open'); });
-    const openHash = () => { const id = (window.GIGF_HASH ?? location.hash).slice(1); window.GIGF_HASH = ''; const c = id && document.getElementById(id); if (c && c.classList.contains('prog-card')) { c.classList.add('open'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-    openHash(); window.addEventListener('hashchange', openHash);
+    // an old address such as programs.html#cow-protection now opens that programme's own page
+    const openHash = () => { const id = (window.GIGF_HASH ?? location.hash).slice(1); window.GIGF_HASH = ''; const p = id && G.DB.all('programs').find((x) => x.active && x.slug === id); if (p) location.replace(G.programHref(p)); return !!p; };
+    if (openHash()) return;
+    window.addEventListener('hashchange', openHash);
+    html($('#progGrid'), G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map(programCard).join(''));
+  }
+
+  /* ---------- one programme: program.html?p=slug ---------- */
+  function initProgram() {
+    const slug = new URLSearchParams(window.GIGF_SEARCH ?? location.search).get('p'), box = $('#detail');
+    const list = G.DB.all('programs').filter((x) => x.active).sort((a, b) => a.order - b.order);
+    const p = list.find((x) => x.slug === slug || x.id === slug);
+    if (!p) { box.innerHTML = emptyBox('🌿', 'This programme was not found. <a href="programs.html">See all programmes</a>'); return; }
+    const title = tr(p.title);
+    document.title = title + ' | Green India Gokul Foundation';
+    const meta = $('meta[name=description]'); if (meta) meta.setAttribute('content', String(tr(p.desc)).slice(0, 160));
+    $('#pgTitle').textContent = title; $('#pgCrumb').textContent = title; $('#pgLead').textContent = tr(p.tagline);
+    const media = G.programMedia(p), events = upcoming().filter((e) => e.program === p.id);
+    const volunteer = 'volunteer.html?program=' + esc(p.id);
+    html(box, `<article class="card card-body detail">${progPic(p.img) ? `<img class="detail-img" src="${esc(progPic(p.img))}" alt="${esc(title)}">` : ''}
+        <h3>About this programme</h3><p>${esc(tr(p.desc))}</p>
+        ${(p.initiatives || []).length ? `<h4>What we do</h4><ul class="pg-list">${p.initiatives.map((i) => `<li>${esc(tr(i))}</li>`).join('')}</ul>` : ''}
+        <div class="pg-actions"><a class="btn btn-orange" href="donate.html">💚 ${t('btn.donate')}</a><a class="btn btn-primary" href="${volunteer}">🤝 ${t('btn.volprog')}</a>${awarenessBtn(p)}</div></article>
+      <h3 class="pg-head" id="media">📸 Photos and videos</h3>
+      ${media.photos.length || media.videos.length ? `<div class="detail-media">${media.photos.map((m) => `<img src="${esc(m.src)}" alt="${esc(m.title)}" loading="lazy">`).join('')}${media.videos.map((m) => (m.file ? `<video src="${esc(m.src)}#t=0.6" controls preload="metadata" playsinline aria-label="${esc(m.title)}"></video>` : `<a class="link-more" href="${esc(m.src)}" target="_blank" rel="noopener">▶ Watch video</a>`)).join('')}</div>` : ''}
+      ${media.videos.length ? '' : '<p class="pg-none">No video has been added for this programme yet.</p>'}
+      <h3 class="pg-head" id="impact">📊 Impact</h3>
+      ${(p.impact || []).length ? `<div class="impact-row">${p.impact.map((m) => `<span><b>${esc(m.value)}</b> ${esc(m.label)}</span>`).join('')}</div>` : '<p class="pg-none">Impact figures will appear here once the Foundation has recorded them.</p>'}
+      <h3 class="pg-head" id="upcoming">📅 ${t('home.events')}</h3>
+      ${events.length ? `<div class="grid g2">${events.map((e) => eventCard(e)).join('')}</div>` : '<p class="pg-none">No upcoming event is scheduled for this programme yet. <a href="events.html">See all events</a></p>'}
+      <h3 class="pg-head" id="join">Take part</h3>
+      <div class="grid g2"><div class="card card-body"><h4>💚 Donate</h4><p>Your donation supports the Foundation’s whole mission, including this programme.</p><a class="btn btn-orange" href="donate.html">${t('btn.donate')}</a></div>
+        <div class="card card-body"><h4>🤝 Volunteer</h4><p>Give your time and skills to this programme.</p><a class="btn btn-primary" href="${volunteer}">${t('btn.volprog')}</a></div></div>
+      <h3 class="pg-head">Other programmes</h3>
+      <div class="pg-others">${list.filter((x) => x.id !== p.id).map((x) => `<a class="pill" href="${G.programHref(x)}">${x.icon} ${esc(tr(x.title))}</a>`).join('')}</div>`);
   }
 
   /* =====================================================================
@@ -360,13 +367,13 @@
      ===================================================================== */
   function initAwareness() {
     let cat = 'all', term = '';
-    const cats = ['all', 'environment', 'yoga', 'health', 'women', 'stories', 'schemes'], ico = { environment: '🌍', yoga: '🧘', health: '🥗', women: '👩‍🌾', stories: '🌱', schemes: '🏛️' };
+    const cats = ['all', 'environment', 'yoga', 'health', 'women', 'stories'], ico = { environment: '🌍', yoga: '🧘', health: '🥗', women: '👩‍🌾', stories: '🌱' };
     html($('#artCats'), cats.map((c, i) => `<button class="pill ${i ? '' : 'on'}" data-c="${c}">${c === 'all' ? t('f.all') : t('art.' + c)}</button>`).join(''));
     const PHOTOS = { environment: ['about_sprout_hand', 'hero_scene', 'gal1', 'about_natural_sprout'], yoga: ['hero_yoga_women'], women: ['women_shg'], stories: ['gal2'] }, used = {};
     const cover = (a) => { const own = a.cover ? G.mediaUrl(a.cover) : ''; if (own && own !== '#') return `<img class="cover-img" src="${esc(own)}" alt="" loading="lazy">`; const l = PHOTOS[a.category]; if (!l) return ico[a.category] || '📰'; const all = publishedArticles().filter((x) => x.category === a.category), n = all.findIndex((x) => x.id === a.id); const story = a.category === 'stories' && G.DB.all('gallery').find((g) => g.type === 'PHOTO' && g.category === 'tree'); return `<img class="cover-img" src="${story ? esc(G.mediaUrl(story.src)) : 'assets/' + l[Math.max(0, n) % l.length] + '.jpg'}" alt="" loading="lazy">`; };
     const draw = () => {
       const list = publishedArticles().filter((a) => (cat === 'all' || a.category === cat) && (!term || (tr(a.title) + tr(a.summary)).toLowerCase().includes(term)));
-      html($('#artGrid'), list.map((a) => `<article class="card lift art-card reveal" data-a="${a.id}" style="cursor:pointer"><div class="cover">${cover(a)}</div><div class="card-body"><span class="chip">${t('art.' + a.category)}</span><h4 style="margin:8px 0 4px;color:var(--primary-dark)">${esc(tr(a.title))}</h4><p style="font-size:.86rem;color:#4b5563;margin-bottom:8px">${esc(tr(a.summary))}</p><span class="link-more">${t('btn.readmore')} →</span></div></article>`).join('') || emptyBox('🔎', 'No articles match.'));
+      html($('#artGrid'), list.map((a) => `<article class="card lift art-card reveal" data-a="${a.id}" style="cursor:pointer"><div class="cover">${cover(a)}</div><div class="card-body"><span class="chip">${t('art.' + a.category)}</span>${G.video && G.video.has(a.id) ? ' <span class="chip blue">🎬 Video</span>' : ''}<h4 style="margin:8px 0 4px;color:var(--primary-dark)">${esc(tr(a.title))}</h4><p style="font-size:.86rem;color:#4b5563;margin-bottom:8px">${esc(tr(a.summary))}</p><span class="link-more">${t('btn.readmore')} →</span></div></article>`).join('') || emptyBox('🔎', 'No articles match.'));
     };
     $('#artCats').onclick = (e) => { const b = e.target.closest('.pill'); if (!b) return; cat = b.dataset.c; $$('#artCats .pill').forEach((x) => x.classList.toggle('on', x === b)); draw(); };
     $('#artSearch').oninput = (e) => { term = e.target.value.toLowerCase(); draw(); };
@@ -393,9 +400,10 @@
   function initContact() {
     const o = G.ORG;
     html($('#contactTiles'), `
-      <div class="card contact-tile reveal"><span class="e">📞</span><h4>Helpline</h4>${o.phones.map((p) => `<div><a href="tel:${p.tel}">${p.display}</a></div>`).join('')}</div>
+      <div class="card contact-tile reveal"><span class="e">📞</span><h4>Helpline</h4>${o.phones.map((p) => `<div data-notr>${G.phoneHTML(p)}</div>`).join('')}</div>
       <div class="card contact-tile reveal"><span class="e">✉️</span><h4>Email</h4><a href="mailto:${o.email}" style="word-break:break-all">${o.email}</a></div>
-      <div class="card contact-tile reveal"><span class="e">💬</span><h4>WhatsApp</h4>${o.phones.map((p) => `<div><a target="_blank" rel="noopener" href="https://wa.me/${p.wa}?text=${encodeURIComponent('Hello, I would like to know more about Green India Gokul Foundation')}">Chat on ${p.display}</a></div>`).join('')}</div>
+      <div class="card contact-tile reveal"><span class="e">💬</span><h4>WhatsApp</h4>${o.phones.filter((p) => p.wa).map((p) => `<div><a target="_blank" rel="noopener" href="https://wa.me/${p.wa}?text=${encodeURIComponent('Hello, I would like to know more about Green India Gokul Foundation')}">Chat on ${p.display}</a></div>`).join('')}</div>
+      <div class="card contact-tile reveal"><span class="e">🏦</span><h4>UPI / Banking</h4><div data-notr><b>${esc(o.banking)}</b>${G.copyBtn(o.banking)}</div>${G.upi && !G.upi.details().dummy ? `<div data-notr style="word-break:break-all">${esc(G.upi.details().id)}${G.copyBtn(G.upi.details().id)}</div>` : ''}<a href="donate.html">Donate by UPI →</a></div>
       <div class="card contact-tile reveal"><span class="e">📍</span><h4>Office</h4><div style="font-size:.84rem">${o.address}</div><a href="${o.mapLink}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>`);
     $('#map').src = o.mapEmbed;
     const u = G.Auth.current(), f = $('#contactForm');
@@ -412,9 +420,6 @@
     });
   }
 
-  /* =====================================================================
-     DONATE
-     ===================================================================== */
   /* Visitors can fill in the form first. On submit they are asked to log in; their entries are put back afterwards (this tab only, never PAN). */
   /* `extra` returns choices that are not named form fields (amount buttons, one-time/monthly...). */
   function keepTyped(form, kind, extra) {
@@ -430,74 +435,6 @@
       G.requireLogin(kind, kind + '.html' + (window.GIGF_SEARCH || ''));
     }, true);
     return { saved, save, clear };
-  }
-
-  function initDonate() {
-    const params = new URLSearchParams(window.GIGF_SEARCH ?? location.search), cfg = window.GIGF_CONFIG || {};
-    const st = { freq: 'ONE_TIME', amount: 1000, method: 'UPI', program: params.get('program') || 'general' };
-    const progs = G.DB.all('programs').filter((p) => p.active);
-    $('#dProgram').innerHTML = progs.map((p) => `<option value="${p.id}">${p.icon} ${esc(tr(p.title))}</option>`).join('') + `<option value="general">🌱 Where needed most</option>`;
-    $('#dProgram').value = progs.some((p) => p.id === st.program) ? st.program : 'general';
-    const u = G.Auth.current(); if (u) { $('#dName').value = u.name; $('#dEmail').value = u.email; $('#dPhone').value = u.phone || ''; }
-    const amtBtns = $$('.amt'); const custom = $('#dAmount');
-    const setAmt = (v) => { st.amount = Number(v) || 0; custom.value = v; amtBtns.forEach((b) => b.classList.toggle('on', Number(b.dataset.a) === st.amount)); upd(); };
-    amtBtns.forEach((b) => (b.onclick = () => setAmt(b.dataset.a))); custom.oninput = () => setAmt(custom.value);
-    $$('.seg button').forEach((b) => (b.onclick = () => { st.freq = b.dataset.f; $$('.seg button').forEach((x) => x.classList.toggle('on', x === b)); upd(); }));
-    $$('.pay-opt').forEach((b) => (b.onclick = () => { st.method = b.dataset.m; $$('.pay-opt').forEach((x) => x.classList.toggle('on', x === b)); }));
-    function upd() { $('#dSummary').innerHTML = `<b>${G.inr(st.amount)}</b> ${st.freq === 'MONTHLY' ? 'every month' : 'one-time'} → ${esc($('#dProgram').selectedOptions[0].textContent)}`; $('#dSubmit').innerHTML = `💚 ${t('btn.donate')} ${G.inr(st.amount)}${st.freq === 'MONTHLY' ? ' / month' : ''}`; }
-    $('#dProgram').onchange = upd; setAmt(1000);
-    const draft = keepTyped($('#donForm'), 'donate', () => ({ _amount: st.amount, _program: $('#dProgram').value, _freq: st.freq, _method: st.method, _utr: ($('#upiUtr') || {}).value || '' }));
-    const was = draft.saved;
-    if (Array.from($('#dProgram').options).some((o) => o.value === was._program)) $('#dProgram').value = was._program;
-    $$('.seg button').forEach((b) => { if (b.dataset.f === was._freq) b.click(); });
-    $$('.pay-opt').forEach((b) => { if (b.dataset.m === was._method) b.click(); });
-    if (was._amount > 0) setAmt(was._amount); else upd();
-    G.donDraft = draft;   // upi.js saves and restores the UPI reference with it
-    $('#demoBanner').style.display = (cfg.razorpayKey && cfg.apiBase) || G.present ? 'none' : 'block';
-    if (G.present) $('#dSubmit').addEventListener('click', (e) => { $('#dOutcome').value = e.shiftKey ? 'FAILED' : e.altKey ? 'PENDING' : 'CAPTURED'; });
-
-    const form = $('#donForm');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const okAmt = st.amount >= 10; $('#amtField').classList.toggle('bad', !okAmt);
-      if (!validate(form, { name: V.req, email: V.email, phone: V.phone, pan: V.pan }) || !okAmt) return G.toast('Please fix the highlighted fields.', '⚠️');
-      const d = { name: form.elements.name.value.trim(), email: form.elements.email.value.trim(), phone: form.elements.phone.value.trim(), pan: form.elements.pan.value.trim(), program: $('#dProgram').selectedOptions[0].textContent.replace(/^\S+\s/, ''), amount: st.amount, frequency: st.freq, method: st.method };
-      const btn = $('#dSubmit'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Processing…';
-      try {
-        let rec;
-        if (cfg.razorpayKey && cfg.apiBase) rec = await realCheckout(cfg, d);   // production path (REQUIREMENTS §4.5)
-        else { await new Promise((r) => setTimeout(r, 900)); rec = G.Donations.create(d, $('#dOutcome').value); }
-        result(rec);
-      } catch (err) { if (err.message === 'LOGIN_REQUIRED') G.requireLogin('donate', 'donate.html' + (window.GIGF_SEARCH || '')); else G.toast(err.message || 'Payment could not start', '⚠️'); }
-      btn.disabled = false; upd();
-    });
-    function result(rec) {
-      const ok = rec.status === 'CAPTURED';
-      const m = G.modal({ title: ok ? '🎉 Donation successful' : rec.status === 'FAILED' ? '⚠️ Payment failed' : '⏳ Payment pending', html: ok
-        ? `<div class="success"><div class="tick">✓</div><h3 style="color:var(--primary-dark);margin:10px 0 4px">Thank you, ${esc(rec.donorName)}!</h3><p style="font-size:.86rem;color:#4b5563">${G.inr(rec.amount)} to ${esc(rec.program)}${rec.frequency === 'MONTHLY' ? ' (monthly)' : ''}.</p>
-          <div style="background:#f6faf7;border-radius:10px;padding:10px;margin:14px 0;font-size:.84rem;text-align:left">Receipt no: <b>${esc(rec.receiptNo)}</b><br>Payment ID: <code>${esc(rec.paymentId)}</code>${rec.demo && !G.present ? '<br><span class="chip warn">DEMO — no money charged</span>' : ''}</div>
-          <button class="btn btn-primary" id="rView">📄 View / Print Receipt</button> <a class="btn btn-ghost" href="dashboard.html">My donations</a></div>`
-        : `<div class="success"><p style="margin-bottom:12px;font-size:.9rem">${rec.status === 'FAILED' ? 'Your payment did not go through. If money was debited it is normally refunded automatically by your bank in a few working days.' : 'Your payment is awaiting confirmation. We will update the status automatically.'}</p>
-          <button class="btn btn-orange" id="rIssue">Report this to our team</button></div>` });
-      const rv = $('#rView', m); if (rv) rv.onclick = () => { if (!G.Donations.openReceipt(rec.id)) G.toast('Allow pop-ups to view the receipt', '⚠️'); };
-      const ri = $('#rIssue', m); if (ri) ri.onclick = () => { const tk = G.Tickets.create({ category: 'PAYMENT_ISSUE', name: rec.donorName, email: rec.donorEmail, phone: rec.donorPhone, subject: 'Payment ' + rec.status, message: `Order ${rec.orderId} for ${G.inr(rec.amount)} is ${rec.status}.`, donationId: rec.id }); m.close(); G.toast('Ticket ' + tk.no + ' created — our team will follow up.', '🎫'); };
-      form.reset(); if (u) { $('#dName').value = u.name; $('#dEmail').value = u.email; }
-    }
-  }
-  /** Real Razorpay flow — only runs when window.GIGF_CONFIG = {apiBase, razorpayKey} is provided by the deployment. */
-  async function realCheckout(cfg, d) {
-    const r = await fetch(cfg.apiBase + '/api/donations/create-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
-    if (!r.ok) throw new Error('Could not create order');
-    const order = await r.json();
-    await new Promise((res, rej) => { if (window.Razorpay) return res(); const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = () => rej(new Error('Razorpay failed to load')); document.head.appendChild(s); });
-    return new Promise((res, rej) => {
-      const rz = new window.Razorpay({ key: cfg.razorpayKey, order_id: order.orderId, amount: order.amountPaise, currency: 'INR', name: G.ORG.name, prefill: { name: d.name, email: d.email, contact: d.phone },
-        handler: async (resp) => { // never trust the browser callback alone: server verifies the HMAC signature
-          const v = await fetch(cfg.apiBase + '/api/donations/verify', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) });
-          v.ok ? res(await v.json()) : rej(new Error('Payment verification failed'));
-        }, modal: { ondismiss: () => rej(new Error('Payment cancelled')) } });
-      rz.open();
-    });
   }
 
   /* =====================================================================
@@ -543,7 +480,7 @@
   /* ---------- router ---------- */
   G.boot(() => {
     const page = document.body.dataset.page;
-    ({ home: initHome, programs: initPrograms, events: initEvents, gallery: initGallery, awareness: initAwareness, contact: initContact, donate: initDonate, volunteer: initVolunteer }[page] || (() => { }))();
+    ({ home: initHome, programs: initPrograms, program: initProgram, events: initEvents, gallery: initGallery, awareness: initAwareness, contact: initContact, volunteer: initVolunteer }[page] || (() => { }))();
   });
   G.lightbox = lightbox; G.validate = validate; G.V = V; G.emptyBox = emptyBox; G.publishedNews = publishedNews;
 })();

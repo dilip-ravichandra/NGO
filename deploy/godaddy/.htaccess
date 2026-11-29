@@ -1,0 +1,39 @@
+# Green India Gokul Foundation - settings for GoDaddy Linux (cPanel / Apache) hosting.
+# This file goes in public_html next to index.html. It does nothing on Windows hosting or on "Website Builder" plans.
+
+Options -Indexes
+DirectoryIndex index.html
+
+# ---------- always HTTPS (install the SSL certificate in GoDaddy first) ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---------- nothing private is ever served, even if it is uploaded by mistake ----------
+<FilesMatch "(^\.|\.(env|sql|md|log|bak|zip|yml|yaml|sh|ps1|py|pem|key)$|^(package(-lock)?\.json|dev-server\.js|Dockerfile)$)">
+  Require all denied
+</FilesMatch>
+
+# ---------- security headers ----------
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://hbnwugmdivvjoebevbgv.supabase.co; media-src 'self' blob: https://hbnwugmdivvjoebevbgv.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://hbnwugmdivvjoebevbgv.supabase.co; frame-src https://www.google.com https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  # six months; add includeSubDomains only once every subdomain has HTTPS
+  Header always set Strict-Transport-Security "max-age=15768000" env=HTTPS
+  Header always unset X-Powered-By
+  <FilesMatch "\.(jpg|jpeg|png|webp|svg|mp4|pdf)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+ServerSignature Off

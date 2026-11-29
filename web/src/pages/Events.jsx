@@ -94,7 +94,7 @@ export function EventDetail({ route }) {
           <>
             <article className="card card-body detail">
               <h2>{tr(e.title)}</h2>
-              <p className="ev-meta"><span>{'📅 ' + G.fmtDate(e.date)}</span> <span>{'🕒 ' + e.time}</span> <span>{'📍 ' + e.location}</span> {prog && <A to={'programs.html#' + prog.slug}>{prog.icon + ' ' + tr(prog.title)}</A>}</p>
+              <p className="ev-meta"><span>{'📅 ' + G.fmtDate(e.date)}</span> <span>{'🕒 ' + e.time}</span> <span>{'📍 ' + e.location}</span> {prog && <A to={G.programHref(prog)}>{prog.icon + ' ' + tr(prog.title)}</A>}</p>
               {INLINE_IMG.test(e.poster || '') && <img className="detail-img" src={e.poster} alt="" />}
               <p>{tr(e.desc)}</p>
               <p><a className="link-more" target="_blank" rel="noopener" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.location)}>🗺️ Open in Google Maps</a></p>

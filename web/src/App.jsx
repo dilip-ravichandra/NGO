@@ -7,10 +7,11 @@ import { Feedback, closeAllModals } from './ui/feedback.jsx';
 import { PageHero, scrollToId } from './ui/common.jsx';
 import Home from './pages/Home.jsx';
 import Programs from './pages/Programs.jsx';
+import Program from './pages/Program.jsx';
 import Events, { EventDetail } from './pages/Events.jsx';
 import Gallery from './pages/Gallery.jsx';
 import { Awareness, Article, Reports } from './pages/Articles.jsx';
-import Environment from './pages/Environment.jsx';
+import Settings from './pages/Settings.jsx';
 import Contact from './pages/Contact.jsx';
 import Donate from './pages/Donate.jsx';
 import Volunteer from './pages/Volunteer.jsx';
@@ -24,13 +25,13 @@ const legal = (title, Text) => function Legal() {
 };
 
 const PAGES = {
-  home: Home, programs: Programs, events: Events, event: EventDetail, gallery: Gallery, awareness: Awareness, article: Article,
-  environment: Environment, contact: Contact, donate: Donate, volunteer: Volunteer, login: Auth, signup: Auth, dashboard: Dashboard,
+  home: Home, programs: Programs, program: Program, events: Events, event: EventDetail, gallery: Gallery, awareness: Awareness, article: Article,
+  environment: function Moved() { useEffect(() => { location.replace('#awareness'); }, []); return null; }, settings: Settings, contact: Contact, donate: Donate, volunteer: Volunteer, login: Auth, signup: Auth, dashboard: Dashboard,
   reports: Reports, terms: legal('Terms of Use', TermsText), privacy: legal('Privacy Policy', PrivacyText)
 };
 const TITLES = {
-  home: 'Nature • Cow Welfare • Health • Rural Prosperity', programs: 'Our Programs', events: 'Events & Registration', event: 'Event', gallery: 'Photo & Video Gallery',
-  awareness: 'Awareness & Blog', article: 'Article', environment: 'Save Environment — There is only one Earth', contact: 'Contact Us', donate: 'Donate',
+  home: 'Nature • Cow Welfare • Health • Rural Prosperity', programs: 'Our Programs', program: 'Our Programmes', events: 'Events & Registration', event: 'Event', gallery: 'Photo & Video Gallery',
+  awareness: 'Awareness & Blog', article: 'Article', environment: 'Awareness & Blog', contact: 'Contact Us', settings: 'Settings', donate: 'Donate',
   volunteer: 'Become a Volunteer', login: 'Welcome back', signup: 'Join the movement', dashboard: 'My Dashboard', reports: 'Annual Reports', terms: 'Terms of Use', privacy: 'Privacy Policy'
 };
 

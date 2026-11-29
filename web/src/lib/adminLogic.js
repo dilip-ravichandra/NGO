@@ -21,7 +21,7 @@ export function donationSummary(donations, kind) {
 /** donation ledger filter: status, programme, method, text and date range */
 export function filterDonations(list, f) {
   return list.filter((d) => (f.st === 'ALL' || d.status === f.st) && (f.pg === 'ALL' || d.program === f.pg) && (f.md === 'ALL' || d.method === f.md) &&
-    (!f.q || (d.donorName + d.donorEmail + d.receiptNo + d.paymentId + (d.utr || '')).toLowerCase().includes(f.q.toLowerCase())) &&
+    (!f.q || (d.donorName + d.donorEmail + d.receiptNo + d.paymentId + (d.utr || '') + (d.reference || '') + ' ' + d.amount + ' ').toLowerCase().includes(f.q.toLowerCase())) &&
     (!f.from || d.createdAt.slice(0, 10) >= f.from) && (!f.to || d.createdAt.slice(0, 10) <= f.to));
 }
 

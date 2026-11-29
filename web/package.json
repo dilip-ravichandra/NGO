@@ -10,14 +10,17 @@
     "preview": "vite preview",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:e2e": "vite build && node tests/e2e.mjs",
-    "test": "npm run test:unit && npm run test:e2e"
+    "test": "npm run test:unit && npm run test:db && npm run test:e2e",
+    "test:db": "node --test tests/db/*.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@vitejs/plugin-react": "^6.3.0",
+    "jsqr": "1.4.0",
     "vite": "^8.4.0"
   }
 }

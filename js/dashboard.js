@@ -22,9 +22,9 @@
       donations() {
         const rows = G.Donations.mine();
         if (!rows.length) return G.emptyBox('💚', 'No donations yet. <a href="donate.html">Make your first donation</a>.');
-        return `<div class="tbl-wrap"><table class="t"><tr><th>Date</th><th>Programme</th><th>Amount</th><th>Type</th><th>Status</th><th>Receipt</th><th></th></tr>${rows.map((d) => `<tr><td>${G.fmtDate(d.createdAt)}</td><td>${esc(d.program)}</td><td><b>${G.inr(d.amount)}</b></td><td>${d.frequency === 'MONTHLY' ? '🔁 Monthly' : 'One-time'}${d.cancelled ? ' <span class="chip gray">stopped</span>' : ''}</td><td>${statusChip(d.status)}</td><td>${d.receiptNo ? `<a href="#" data-rcpt="${d.id}">${esc(d.receiptNo)}</a>` : '—'}</td>
-          <td style="white-space:nowrap">${d.frequency === 'MONTHLY' && d.status === 'CAPTURED' && !d.cancelled ? `<button class="btn btn-ghost btn-sm" data-stop="${d.id}">Stop monthly</button> ` : ''}<button class="btn btn-ghost btn-sm" data-issue="${d.id}">Report issue</button></td></tr>`).join('')}</table></div>
-          <p style="font-size:.76rem;color:#6b7280;margin-top:8px">Receipts open in a new tab — use Print → Save as PDF.</p>`;
+        return `<div class="tbl-wrap"><table class="t"><tr><th>Date</th><th>Programme</th><th>Amount</th><th>Type</th><th>Status</th><th>Receipt</th><th></th></tr>${rows.map((d) => `<tr><td>${G.fmtDate(d.createdAt)}</td><td>${esc(d.program)}</td><td><b>${G.inr(d.amount)}</b></td><td>${d.frequency === 'MONTHLY' ? '🔁 Monthly' : 'One-time'}${d.cancelled ? ' <span class="chip gray">stopped</span>' : ''}</td><td>${statusChip(d.status)}</td><td>${d.receiptNo && d.status === 'CAPTURED' ? `<a href="#" data-rcpt="${d.id}">⬇ ${esc(d.receiptNo)}</a>` : '—'}</td>
+          <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" data-view="${d.id}">View status</button> ${d.frequency === 'MONTHLY' && d.status === 'CAPTURED' && !d.cancelled ? `<button class="btn btn-ghost btn-sm" data-stop="${d.id}">Stop monthly</button> ` : ''}<button class="btn btn-ghost btn-sm" data-issue="${d.id}">Report issue</button></td></tr>`).join('')}</table></div>
+          <p style="font-size:.76rem;color:#6b7280;margin-top:8px">A receipt appears once we have verified your payment. Press “View status” to download, print or share it.</p>`;
       },
       events() {
         const regs = G.DB.all('registrations').filter((r) => r.email.toLowerCase() === u.email.toLowerCase());
@@ -55,6 +55,7 @@
     }
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab],[data-go]'); if (b) { tab = b.dataset.tab || b.dataset.go; history.replaceState(null, '', '#' + tab); render(); return; }
+      const vw = e.target.closest('[data-view]'); if (vw) { G.donate.statusPopup(vw.dataset.view); return; }
       const rc = e.target.closest('[data-rcpt]'); if (rc) { e.preventDefault(); if (!G.Donations.openReceipt(rc.dataset.rcpt)) G.toast('Allow pop-ups to view the receipt', '⚠️'); return; }
       const st = e.target.closest('[data-stop]'); if (st && confirm('Stop this monthly donation?')) { G.DB.update('donations', st.dataset.stop, { cancelled: true }); if (G.cloud && G.DB.get('donations', st.dataset.stop).cloud) G.cloud.stopMonthly(st.dataset.stop).catch((x) => G.toast('Not saved: ' + x.message, '⚠️')); G.audit('MONTHLY_STOPPED', 'donation', st.dataset.stop, 'stopped by donor'); G.toast('Monthly donation stopped', '🛑'); render(); return; }
       const un = e.target.closest('[data-unreg]'); if (un && confirm('Cancel this registration?')) { G.DB.remove('registrations', un.dataset.unreg); render(); return; }

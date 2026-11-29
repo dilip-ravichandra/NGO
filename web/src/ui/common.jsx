@@ -3,6 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { G, t, tr } from '../lib/gigf.js';
 import { A } from './nav.jsx';
 
+export function Copy({ value }) {
+  return <button type="button" className="copy-btn" data-copy={value} aria-label={'Copy ' + value} title="Copy">📋</button>;
+}
+/** a call link when the number is a full mobile number, plain text otherwise; always with a copy button */
+export function Phone({ p, style }) {
+  return <span className="phone-line">{p.tel ? <a href={'tel:' + p.tel} style={style}>{p.display}</a> : <span>{p.display}</span>}<Copy value={p.display} /></span>;
+}
+
 export function Empty({ icon, children }) {
   return <div className="empty"><span className="e">{icon}</span>{children}</div>;
 }

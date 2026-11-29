@@ -100,10 +100,10 @@
   };
 
   /* ---------- donations: the browser can only call the database functions; it never writes the table ---------- */
-  const donRow = (r) => ({ id: String(r.id).replace(/[^\w-]/g, ''), donorName: r.donor_name || '', donorEmail: r.donor_email || '', donorPhone: r.donor_phone || '', donorPan: r.donor_pan || '', program: r.program || '', amount: Number(r.amount) || 0, frequency: r.frequency === 'MONTHLY' ? 'MONTHLY' : 'ONE_TIME', method: r.method || '', status: String(r.status).replace(/[^A-Z]/g, ''), receiptNo: String(r.receipt_no || '').replace(/[^\w/-]/g, ''), paymentId: r.payment_id || (r.utr ? 'UTR ' + r.utr : ''), orderId: r.order_id || (r.utr ? 'upi_' + r.utr : ''), utr: String(r.utr || '').replace(/\D/g, ''), source: r.source || 'GATEWAY', note: r.note || '', cancelled: !!r.cancelled, userEmail: r.donor_email || '', createdAt: r.created_at, demo: true, autoFlagged: true, cloud: true });
+  const donRow = (r) => ({ id: String(r.id).replace(/[^\w-]/g, ''), donorName: r.donor_name || '', donorEmail: r.donor_email || '', donorPhone: r.donor_phone || '', donorPan: r.donor_pan || '', program: r.program || '', amount: Number(r.amount) || 0, frequency: r.frequency === 'MONTHLY' ? 'MONTHLY' : 'ONE_TIME', method: r.method || '', status: String(r.status).replace(/[^A-Z]/g, ''), receiptNo: String(r.receipt_no || '').replace(/[^\w/-]/g, ''), paymentId: r.payment_id || (r.utr ? 'UTR ' + r.utr : ''), orderId: r.order_id || r.reference || (r.utr ? 'upi_' + r.utr : ''), reference: String(r.reference || '').replace(/[^A-Z0-9]/g, ''), message: r.message || '', claimedAmount: Number(r.claimed_amount) || 0, rejectReason: r.reject_reason || '', verifiedAt: r.verified_at || '', utr: String(r.utr || '').replace(/\D/g, ''), source: r.source || 'GATEWAY', note: r.note || '', cancelled: !!r.cancelled, userEmail: r.donor_email || '', createdAt: r.created_at, demo: false, autoFlagged: true, cloud: true });
   function keepDonation(r) { const x = donRow(r), list = G.DB.all('donations'), i = list.findIndex((d) => d.id === x.id); if (i < 0) list.unshift(x); else list[i] = x; G.DB.saveSettings({}); return x; }
   async function pullDonations() {
-    if (!read() || !['admin', 'dashboard'].includes(document.body.dataset.page)) return;
+    if (!read() || !['admin', 'dashboard', 'donate'].includes(document.body.dataset.page)) return;
     try {
       const rows = (await api('/rest/v1/donations?select=*&order=created_at.desc&limit=1000', { timeout: 4000 })).map(donRow), list = G.DB.all('donations'), ids = new Set(rows.map((r) => r.id));
       list.splice(0, list.length, ...rows, ...list.filter((x) => !x.cloud && !ids.has(x.id)));
@@ -111,9 +111,34 @@
     } catch (e) { console.warn('[cloud] donations not loaded:', e.message); }
   }
   const rpc = async (name, body) => { const r = await api('/rest/v1/rpc/' + name, { body }); return Array.isArray(r) ? r[0] : r; };
-  const submitUpi = async (c) => keepDonation(await rpc('submit_upi_donation', { p_program: c.program, p_amount: c.amount, p_utr: c.utr, p_name: c.name, p_phone: c.phone, p_pan: c.pan || null }));
+  const submitUpi = async (c) => keepDonation(await rpc('submit_upi_donation', { p_reference: c.reference, p_amount: c.amount, p_utr: c.utr, p_name: c.name, p_phone: c.phone, p_pan: c.pan || null, p_message: c.message || null }));
   const addOffline = async (d) => keepDonation(await rpc('add_offline_donation', { p_name: d.donorName, p_email: d.donorEmail, p_phone: d.donorPhone, p_program: d.program, p_amount: d.amount, p_method: d.method, p_note: d.note }));
-  const verifyDonation = async (id, ok) => keepDonation(await rpc('verify_donation', { target: id, ok }));
+  const verifyDonation = async (id, ok, bankAmount, reason) => keepDonation(await rpc('verify_donation', { target: id, ok, p_bank_amount: ok ? bankAmount : null, p_reason: ok ? null : reason || null }));
+  /** the latest state of one donation, as the database has it (people see only their own) */
+  async function donation(id) {
+    const rows = await api('/rest/v1/donations?select=*&id=eq.' + encodeURIComponent(id), { timeout: 6000 });
+    return rows[0] ? keepDonation(rows[0]) : null;
+  }
+  const donationEvents = (id) => api('/rest/v1/donation_events?select=at,old_status,new_status,amount,note&order=id.asc&donation_id=eq.' + encodeURIComponent(id));
+
+  /* ---------- receipts: one private PDF per verified donation ---------- */
+  async function receiptFile(id) {
+    const tk = await token(); if (!tk) return null;
+    const r = await fetch(url + '/storage/v1/object/authenticated/receipts/' + encodeURIComponent(id) + '.pdf', { headers: { apikey: key, Authorization: 'Bearer ' + tk }, cache: 'no-store' });
+    return r.ok ? r.blob() : null;
+  }
+  async function uploadReceipt(id, blob) {
+    const tk = await token();
+    const r = await fetch(url + '/storage/v1/object/receipts/' + encodeURIComponent(id) + '.pdf', { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/pdf' }, body: blob });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || j.error || 'The receipt could not be stored (' + r.status + ').'); }
+  }
+
+  /* ---------- settings only an administrator can read (stamp, signature) ---------- */
+  const privateSettings = async () => (await api('/rest/v1/rpc/private_settings', { body: {} })) || {};
+  async function patchPrivate(change) {
+    const now = await privateSettings();
+    await api('/rest/v1/site_settings?id=eq.1', { method: 'PATCH', body: { private_data: Object.assign({}, now, change) }, prefer: 'return=minimal' });
+  }
   const stopMonthly = (id) => api('/rest/v1/rpc/stop_monthly', { body: { donation: id } });
 
   /* ---------- gallery files (public pictures; only the admin can add or delete) ---------- */
@@ -208,12 +233,21 @@
     const el = document.createElement('div'); el.id = 'cloudNote'; el.className = 'note'; el.style.cssText = 'margin:10px 16px';
     const on = canWrite();
     if (!on && G.present) return;   // no practice-mode note while presenting
-    el.innerHTML = on ? '☁️ <b>Programmes, Events, News, Articles, Gallery, Volunteers, UPI and offline donations</b> are shared. Card test payments, messages and the other sections are still kept in this browser only. ' + (shared ? '' : '<button class="btn btn-primary btn-sm" id="shareBtn">Copy the current programmes, events and news to the database</button>')
+    el.innerHTML = on ? '☁️ <b>Programmes, Events, News, Articles, Gallery, Volunteers, UPI and offline donations</b> are shared. Messages and the other sections are still kept in this browser only. ' + (shared ? '' : '<button class="btn btn-primary btn-sm" id="shareBtn">Copy the current programmes, events and news to the database</button>')
       : '💻 Practice mode: nothing you change here reaches other visitors.';
     const root = document.querySelector('.admin-shell'); if (!root) return; root.parentNode.insertBefore(el, root);
     const b = el.querySelector('#shareBtn');
     if (b) b.onclick = async () => { b.disabled = true; try { await shareStarter(); G.toast('Copied to the database', '☁️'); b.remove(); } catch (e) { b.disabled = false; G.toast('Could not copy: ' + e.message, '⚠️'); } };
   }
 
-  G.cloud = { pull, adminState, gate, adminBanner, canWrite, shareStarter, patchPublic, applyVolunteer, uploadMedia, deleteMedia, submitUpi, addOffline, verifyDonation, stopMonthly, uploadId, idLink, taskDone, signedIn: () => !!read() };
+  // signing out removes the private records this browser was shown (a shared computer must not keep them)
+  const signOut = G.Auth.logout;
+  G.Auth.logout = function (...args) {
+    ['donations', 'volunteers'].forEach((c) => { const list = G.DB.all(c); list.splice(0, list.length, ...list.filter((x) => !x.cloud)); });
+    try { localStorage.removeItem('gigf_last_donation'); } catch (e) { }
+    G.DB.saveSettings({});
+    return signOut.apply(this, args);
+  };
+
+  G.cloud = { pull, adminState, gate, adminBanner, canWrite, shareStarter, patchPublic, applyVolunteer, uploadMedia, deleteMedia, submitUpi, addOffline, verifyDonation, donation, donationEvents, receiptFile, uploadReceipt, privateSettings, patchPrivate, stopMonthly, uploadId, idLink, taskDone, signedIn: () => !!read() };
 })();

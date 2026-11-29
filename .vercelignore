@@ -19,3 +19,8 @@ k8s/
 presentation/
 # React version: not published by this setup yet
 web/
+deploy/
+
+# live Node.js server for the React site (used by Hostinger, not by this setup)
+server.js
+package.json

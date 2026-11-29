@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/gallery-grow.css?v=1795910001">
   <link rel="stylesheet" href="css/pop.css?v=1795910001">
   <link rel="stylesheet" href="css/env.css?v=1795910001">
+  <link rel="stylesheet" href="css/theme.css?v=1795910001">
   <link rel="icon" type="image/svg+xml" href="assets/logo-emblem.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/logo-emblem-64.png">
   <link rel="apple-touch-icon" href="assets/logo-emblem-192.png">
@@ -65,13 +66,17 @@
    <div class="a-field"><label>Confirm password</label><div class="a-in"><i>🔁</i><input name="confirm" type="password" placeholder="Repeat password" autocomplete="new-password"></div><span class="err">Passwords do not match</span></div>
    <label style="display:flex;gap:8px;font-size:.8rem;align-items:flex-start;margin-bottom:4px"><input type="checkbox" name="terms" style="margin-top:3px"> <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> &amp; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></label><div id="termsErr" style="display:none;color:#dc2626;font-size:.74rem;margin-bottom:8px">Please accept to continue</div>
    <button class="a-btn orange" type="submit" style="margin-top:10px">Create Account →</button></form>
+  <div class="a-alt">or</div>
+  <div id="googleBtnsUp"><button type="button" class="a-ghost">🇬 Continue with Google</button></div>
+  <p class="g-note" style="font-size:.74rem;text-align:center;color:var(--text-light);margin:8px 0 0">By continuing with Google you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> &amp; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   <p class="auth-foot">Already registered? <a href="#" data-goto="login" style="color:var(--primary);font-weight:700">Sign in</a></p>
  </div>
 
  <div class="auth-pane" id="paneForgot">
   <div class="a-msg" id="forgotMsg"></div>
   <form id="forgotReq" novalidate><div class="a-field"><label>Registered email</label><div class="a-in"><i>✉️</i><input name="email" type="email" placeholder="you@example.com"></div><span class="err">Enter a valid email</span></div><button class="a-ghost" type="submit">Send reset code</button></form>
-  <form id="forgotConf" novalidate><div id="forgotStep2" style="display:none;margin-top:14px"><div class="a-field"><label>Reset code</label><div class="a-in"><i>🔢</i><input name="code" inputmode="numeric" maxlength="10"></div></div><div class="a-field"><label>New password</label><div class="a-in"><i>🔒</i><input id="fgPw" name="pw" type="password" autocomplete="new-password"></div>
+  <form id="forgotCode" novalidate><div id="forgotStep2" style="display:none;margin-top:14px"><div class="a-field"><label>Reset code</label><div class="a-in"><i>🔢</i><input name="code" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></div></div><button class="a-btn" type="submit">Verify code</button></div></form>
+  <form id="forgotConf" novalidate><div id="forgotStep3" style="display:none;margin-top:14px"><div class="a-field"><label>New password</label><div class="a-in"><i>🔒</i><input id="fgPw" name="pw" type="password" autocomplete="new-password"></div>
     <ul class="pw-rules" data-for="fgPw"><li data-r="len">At least <b>8 characters</b></li><li data-r="upper">One <b>capital letter</b> (A–Z)</li><li data-r="num">One <b>number</b> (0–9)</li><li data-r="sym">One <b>special character</b> (! @ # $ % &amp; …)</li></ul>
     <span class="err">Password must have at least 8 characters, one capital letter, one number and one special character</span></div><button class="a-btn" type="submit">Update password</button></div></form>
   <p class="auth-foot"><a href="#" data-goto="login" style="color:var(--primary);font-weight:700">← Back to sign in</a></p>
@@ -81,7 +86,7 @@
 </main>
 <div id="gigf-footer"></div>
 <script src="js/config.js?v=1795910001"></script>
-<script src="js/data.js?v=1795910001"></script>
+<script src="js/data.js?v=1795946400"></script>
 <script src="js/md.js?v=1795910001"></script>
 <script src="js/cloud.js?v=1795910001"></script>
 <script src="js/look.js?v=1795910001"></script>
@@ -90,7 +95,7 @@
 <script src="js/layout.js?v=1795910001"></script>
 <script src="js/autotranslate.js?v=1795910001"></script>
 <script src="js/pages.js?v=1795910001"></script>
-<script src="js/auth.js?v=1795910001"></script>
+<script src="js/auth.js?v=1795949400"></script>
 <script src="js/extra.js?v=1795910001"></script>
 <script src="js/notify.js?v=1795910001"></script>
 </body>

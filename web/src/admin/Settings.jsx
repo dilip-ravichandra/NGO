@@ -172,6 +172,7 @@ export function Settings() {
           <div className="field f-full"><label>Homepage impact figures (one per line: <code>value | label</code>) — publish only verified numbers</label><textarea name="impact" rows="4" defaultValue={(s.impact || []).map((m) => m.value + ' | ' + m.label).join('\n')} /></div>
           <button className="btn btn-primary f-full" type="submit">Save settings</button>
         </form>
+        <div className="card card-body" style={{ marginBottom: 12 }}><h4>Display</h4><p style={{ fontSize: '.84rem', margin: '6px 0 10px' }}>Light or dark, on this device.</p><div className="theme-pick"><button type="button" data-theme-set="light">☀️ Light</button><button type="button" data-theme-set="dark">🌙 Dark</button><button type="button" data-theme-set="system">💻 System default</button></div></div>
         <div className="card card-body">
           <h4>Data tools</h4><p style={{ fontSize: '.84rem', color: '#4b5563', margin: '8px 0' }}>Export everything as JSON or reset the data in this browser.</p>
           {G.demoAdminAllowed() && <><Btn kind="btn-orange" onClick={() => { loadSample(); toast('Sample data loaded: 10 people, 10 payments', '🧪'); }}>🧪 Load sample data (10 fake people)</Btn><Btn onClick={() => { removeSample(); toast('Sample data removed', '🧹'); }}>Remove sample data</Btn><br /><br /></>}

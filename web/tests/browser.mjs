@@ -42,13 +42,17 @@ export async function launch({ base, publicHost = null, init = null, port = 9400
     if (d.method === 'Page.javascriptDialogOpening') { dialogs.seen.push(d.params.message); send('Page.handleJavaScriptDialog', { accept: dialogs.accept, promptText: dialogs.prompt }); }
   };
   for (const m of ['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable']) await send(m);
-  await send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*/api/auth*'] });
+  // web fonts are blocked too: a brief internet drop must not fail or slow the tests
+  await send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*/api/auth*', '*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: "window.GIGF_CONFIG = { supabaseUrl: '', supabaseKey: '', googleClientId: '', chatApi: '', translateApi: '' };" });
   if (init) await send('Page.addScriptToEvaluateOnNewDocument', { source: init });
   await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile, eventsEnabled: true });
+  // the computer running the tests may have "reduce motion" on; say which is meant
+  const motion = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+  await motion('no-preference');
 
   const t = {
-    wait, errors, downloads, dialogs, downloadDir: profile,
+    wait, errors, downloads, dialogs, motion, downloadDir: profile,
     size: (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile }),
     /** runs a function (or expression) in the page and returns its value */
     async run(fn, ...args) {
@@ -69,7 +73,7 @@ export async function launch({ base, publicHost = null, init = null, port = 9400
       const end = Date.now() + timeout;
       let last;
       while (Date.now() < end) { try { last = await t.run(`(async (...a) => !!(await (${fn})(...a)))(...${JSON.stringify(args)})`); if (last) return last; } catch (e) { last = e.message; } await wait(100); }
-      throw new Error('timed out waiting for ' + String(fn).slice(0, 160) + ' (last: ' + last + ')');
+      throw new Error('timed out ' + JSON.stringify(args) + ' waiting for ' + String(fn).replace(/\s+/g, ' ').slice(0, 160) + ' (last: ' + last + ')');
     },
     /** click the first visible element matching a selector (optionally containing a text) */
     async click(selector, text) {

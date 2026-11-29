@@ -2,7 +2,7 @@
  * Address rules (pure functions, no browser needed - covered by unit tests).
  * The addresses are the same as on the old site: #home, #donate?program=cow, #events/<id>, #dashboard/donations.
  */
-export const PAGES = ['home', 'programs', 'events', 'event', 'gallery', 'awareness', 'article', 'environment', 'contact', 'volunteer', 'donate', 'login', 'signup', 'dashboard', 'reports', 'terms', 'privacy'];
+export const PAGES = ['home', 'programs', 'program', 'events', 'event', 'gallery', 'awareness', 'article', 'environment', 'settings', 'contact', 'volunteer', 'donate', 'login', 'signup', 'dashboard', 'reports', 'terms', 'privacy'];
 const ALIAS = { index: 'home', volunteers: 'volunteer', donations: 'donate', blog: 'awareness' };
 const nameOf = (n) => (ALIAS[n] || n);
 

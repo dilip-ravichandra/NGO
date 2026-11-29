@@ -7,6 +7,7 @@ export const SLIDES = [
     className: "slide-pristine-nature",
     render: (b) => (<>
 <div className="hero-left-glass-box">
+<p className="hero-global">{b("Serve India. Serve the World.")}</p>
 <h2 className="hero-heading">{b("Green India Gokul Foundation")}</h2>
 <p className="hero-subheading">{b("Together for a Healthy, Green and Prosperous India")}</p>
 <ul className="hero-bullet-list">
@@ -45,6 +46,39 @@ export const SLIDES = [
     </>)
   },
   {
+    className: "slide-goshala",
+    render: (b) => (<>
+<img className="goshala-blur" src="assets/gau_cow_sunrise.jpg" alt="" aria-hidden="true" />
+<img className="goshala-photo" src="assets/gau_cow_sunrise.jpg" alt="White cow feeding her calf" width="1600" height="800" />
+<div className="hero-left-glass-box" style={{ "background": "rgba(255,255,255,0.95)" }}>
+<span className="hero-badge-pill" style={{ "background": "#fef08a", "color": "#854d0e", "borderColor": "#fde047" }}>{b("🐮 Gau Sanrakshan Project")}</span>
+<p className="hero-global">{b("Serve India. Serve the World.")}</p>
+<h2 className="hero-heading">{b("Protecting India's Sacred Indigenous Cows")}</h2>
+<p className="hero-subheading">{b("Shelter, nutritious fodder and veterinary care for abandoned, sick and ageing indigenous cows.")}</p>
+<ul className="hero-bullet-list">
+<li className="hero-bullet-item">
+<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
+<span>{b("Rescue & Dignified Shelter for Stray and Aging Cattle")}</span>
+</li>
+<li className="hero-bullet-item">
+<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
+<span>{b("Conservation of Indigenous Desi Breeds")}</span>
+</li>
+<li className="hero-bullet-item">
+<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
+<span>{b("Support for Panchagavya-based Natural Farming")}</span>
+</li>
+</ul>
+<div className="hero-actions-row">
+<A className="hero-btn-primary" to="donate.html">
+<span>{b("💚 Donate Now")}</span>{" "}{b("→")}{" "}</A>
+<A className="hero-btn-secondary" to="program.html?p=cow-protection">
+<span>{b("🌾 Goshala Seva")}</span>{" "}{b("→")}{" "}</A>
+</div>
+</div>
+    </>)
+  },
+  {
     className: "slide-yoga-women",
     render: (b) => (<>
 <div className="hero-left-glass-box">
@@ -70,9 +104,9 @@ export const SLIDES = [
 </li>
 </ul>
 <div className="hero-actions-row">
-<A className="hero-btn-primary" to="programs.html#yoga-health">
+<A className="hero-btn-primary" to="program.html?p=yoga-health">
 <span>{b("🧘 Explore Yoga Centers")}</span>{" "}{b("→")}{" "}</A>
-<A className="hero-btn-secondary" to="programs.html#women-youth-skills">
+<A className="hero-btn-secondary" to="program.html?p=women-youth-skills">
 <span>{b("🤝 Support Women SHGs")}</span>{" "}{b("→")}{" "}</A>
 </div>
 </div>
@@ -82,40 +116,6 @@ export const SLIDES = [
 <div className="hero-hotspot hotspot-cows" style={{ "top": "25%", "left": "65%" }} data-label={b("Surya Namaskar & Daily Asanas")}>{" "}{b("🌅 Morning Pranayama")}{" "}</div>
 <div className="hero-hotspot hotspot-child" style={{ "bottom": "20%", "right": "15%" }} data-label={b("Village Women SHG Micro-Cooperatives")}>{" "}{b("💼 Women Employment")}{" "}</div>
 <div className="hero-hotspot hotspot-globe" style={{ "top": "32%", "right": "4%" }} data-label={b("Holistic Ayurvedic Wellness")}>{" "}{b("🌿 Natural Living")}{" "}</div>
-</div>
-    </>)
-  },
-  {
-    className: "slide-goshala",
-    style: { "background": "linear-gradient(135deg, rgba(15,77,42,0.95), rgba(21,102,55,0.9)), url('assets/gau_cow_calf.jpg') center/cover" },
-    render: (b) => (<>
-<div className="hero-left-glass-box" style={{ "background": "rgba(255,255,255,0.95)" }}>
-<span className="hero-badge-pill" style={{ "background": "#fef08a", "color": "#854d0e", "borderColor": "#fde047" }}>{b("🐮 Gau Sanrakshan Project")}</span>
-<h2 className="hero-heading">{b("Protecting India's Sacred Indigenous Cows")}</h2>
-<p className="hero-subheading">{b("Shelter, nutritious fodder and veterinary care for abandoned, sick and ageing indigenous cows.")}</p>
-<ul className="hero-bullet-list">
-<li className="hero-bullet-item">
-<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
-<span>{b("Rescue & Dignified Shelter for Stray and Aging Cattle")}</span>
-</li>
-<li className="hero-bullet-item">
-<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
-<span>{b("Conservation of Indigenous Desi Breeds")}</span>
-</li>
-<li className="hero-bullet-item">
-<svg className="hero-bullet-icon" viewBox={"0 0 24 24"}><path d={"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"} /></svg>
-<span>{b("Support for Panchagavya-based Natural Farming")}</span>
-</li>
-</ul>
-<div className="hero-actions-row">
-<A className="hero-btn-primary" to="donate.html?program=cow">
-<span>{b("🐮 Sponsor Cow Fodder")}</span>{" "}{b("→")}{" "}</A>
-<A className="hero-btn-secondary" to="programs.html#cow-protection">
-<span>{b("🌾 Goshala Seva")}</span>{" "}{b("→")}{" "}</A>
-</div>
-</div>
-<div style={{ "marginRight": "40px" }}>
-<img src={"assets/gau_cow_calf.jpg"} alt={"White cow feeding her calf"} style={{ "width": "300px", "height": "202px","objectFit": "cover", "borderRadius": "16px", "border": "4px solid #86efac", "boxShadow": "0 12px 24px rgba(0,0,0,0.3)" }} />
 </div>
     </>)
   }

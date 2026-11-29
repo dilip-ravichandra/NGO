@@ -20,7 +20,7 @@
 
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  background: linear-gradient(135deg, #e8f5e9 0%, #f0fdf4 50%, #dcfce7 100%);
+  background: linear-gradient(135deg, #e8f5e9 0%, var(--tint-green) 50%, var(--tint-green) 100%);
   min-height: 100vh;
   color: var(--text-main);
 }
@@ -64,7 +64,7 @@ body {
 .auth-card {
   flex: 1;
   max-width: 520px;
-  background: #fff;
+  background: var(--surface);
   padding: 40px 48px;
   display: flex;
   flex-direction: column;
@@ -92,8 +92,8 @@ body {
   font-weight: 600;
 }
 .auth-alert.show { display: block; }
-.auth-alert.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-.auth-alert.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.auth-alert.error   { background: var(--tint-red); color: #dc2626; border: 1px solid #fecaca; }
+.auth-alert.success { background: var(--tint-green); color: #16a34a; border: 1px solid #bbf7d0; }
 
 /* ── Form ─────────────────────────────────────────────────── */
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
@@ -125,7 +125,7 @@ label {
 .input-wrap:focus-within {
   border-color: var(--green-brand);
   box-shadow: 0 0 0 3px rgba(46,139,58,0.12);
-  background: #fff;
+  background: var(--surface);
 }
 
 .input-icon {
@@ -244,7 +244,7 @@ label {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #9ca3af;
+  color: var(--text-light);
   font-size: 0.8rem;
 }
 .auth-divider::before,
@@ -339,7 +339,7 @@ label {
   z-index: 1000;
 }
 .mini-modal-box {
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 32px;
   width: 90%;

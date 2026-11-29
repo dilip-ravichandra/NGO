@@ -1,12 +1,12 @@
 /** Awareness list, one article, annual reports. */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { G, t, tr } from '../lib/gigf.js';
 import { A, go } from '../ui/nav.jsx';
 import { PageHero, Empty, publishedArticles } from '../ui/common.jsx';
 
-const ICONS = { environment: '🌍', yoga: '🧘', health: '🥗', women: '👩‍🌾', stories: '🌱', schemes: '🏛️' };
+const ICONS = { environment: '🌍', yoga: '🧘', health: '🥗', women: '👩‍🌾', stories: '🌱' };
 const PHOTOS = { environment: ['about_sprout_hand', 'hero_scene', 'gal1', 'about_natural_sprout'], yoga: ['hero_yoga_women'], women: ['women_shg'], stories: ['gal2'] };
-const CATEGORIES = ['all', 'environment', 'yoga', 'health', 'women', 'stories', 'schemes'];
+const CATEGORIES = ['all', 'environment', 'yoga', 'health', 'women', 'stories'];
 
 function Cover({ a }) {
   const own = a.cover ? G.mediaUrl(a.cover) : '';
@@ -31,7 +31,6 @@ export function Awareness({ route }) {
     <>
       <PageHero title={t('page.awareness')} lead="Practical, easy-to-read guidance for healthy and self-reliant living." />
       <section className="section"><div className="wrap">
-        <A className="feature-banner" to="environment.html"><span className="fb-ico">🌍</span><span><b>{t('home.env.title')}</b><small>{t('home.env.kicker')}</small></span><span className="fb-go"><span>{t('home.env.more')}</span> →</span></A>
         <div className="toolbar">
           <div className="filters" id="artCats" style={{ margin: 0 }}>{CATEGORIES.map((c) => <button type="button" key={c} className={'pill' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c === 'all' ? t('f.all') : t('art.' + c)}</button>)}</div>
           <input className="search" id="artSearch" placeholder="🔎 Search articles" aria-label="Search articles" onChange={(e) => setTerm(e.target.value.toLowerCase())} />
@@ -40,7 +39,7 @@ export function Awareness({ route }) {
           {list.map((a) => (
             <article key={a.id} className="card lift art-card reveal" data-a={a.id} style={{ cursor: 'pointer' }} tabIndex={0} onClick={() => open(a)} onKeyDown={(e) => { if (e.key === 'Enter') open(a); }}>
               <div className="cover"><Cover a={a} /></div>
-              <div className="card-body"><span className="chip">{t('art.' + a.category)}</span><h4 style={{ margin: '8px 0 4px', color: 'var(--primary-dark)' }}>{tr(a.title)}</h4><p style={{ fontSize: '.86rem', color: '#4b5563', marginBottom: 8 }}>{tr(a.summary)}</p><span className="link-more">{t('btn.readmore') + ' →'}</span></div>
+              <div className="card-body"><span className="chip">{t('art.' + a.category)}</span>{G.video.has(a.id) && <>{' '}<span className="chip blue">🎬 Video</span></>}<h4 style={{ margin: '8px 0 4px', color: 'var(--primary-dark)' }}>{tr(a.title)}</h4><p style={{ fontSize: '.86rem', color: '#4b5563', marginBottom: 8 }}>{tr(a.summary)}</p><span className="link-more">{t('btn.readmore') + ' →'}</span></div>
             </article>
           ))}
           {!list.length && <Empty icon="🔎">No articles match.</Empty>}
@@ -48,6 +47,13 @@ export function Awareness({ route }) {
       </div></section>
     </>
   );
+}
+
+/** the animated video for an article, drawn by the shared js/awareness-video.js */
+function Video({ id }) {
+  const box = useRef(null);
+  useEffect(() => G.video.mount(box.current, id), [id]);
+  return <div id="awVideo" ref={box} />;
 }
 
 export function Article({ route }) {
@@ -68,6 +74,7 @@ export function Article({ route }) {
           <article className="card card-body detail">
             <p style={{ fontSize: '.8rem', color: '#6b7280' }}>{G.fmtDate(a.date) + ' · ' + t('art.' + a.category)}</p>
             <h2>{tr(a.title)}</h2>
+            <Video key={a.id} id={a.id} />
             {cover && cover !== '#' && <img className="detail-img" src={cover} alt="" />}
             {/* G.md escapes every character first and only then adds its own few tags (js/md.js) */}
             <div className="art-body" dangerouslySetInnerHTML={{ __html: G.md(G.articleBody(a, G.lang()) || G.articleBody(a)) }} />

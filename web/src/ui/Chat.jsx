@@ -23,7 +23,7 @@ const formatReply = (txt) => G.esc(String(txt)
 /** built-in answers. Returns { html?, ticket?: prefill, delay? }. Every inserted value is escaped. */
 function builtInAnswer(text, key) {
   const s = (key || text).toLowerCase(), o = G.ORG, esc = G.esc;
-  const call = `<a href="tel:${o.phones[0].tel}">${o.phones[0].display}</a>`;
+  const call = `<a href="tel:${o.mainPhone.tel}">${o.mainPhone.display}</a>`;
   if (key === 'admin') return { ticket: '' };
   if (!key && /^\s*(hi+|hello|hey|namaste|good (morning|afternoon|evening)|ನಮಸ್ಕಾರ|नमस्ते|வணக்கம்|నమస్కారం)[\s!.?]*$/i.test(text)) return { html: Tx('Hello! 👋 I can help you find upcoming events, donate, volunteer, or learn about our programs. What would you like to know?', 'ನಮಸ್ಕಾರ! 👋 ಕಾರ್ಯಕ್ರಮಗಳು, ದೇಣಿಗೆ, ಸ್ವಯಂಸೇವೆ ಅಥವಾ ನಮ್ಮ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ನಾನು ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ಏನು ತಿಳಿಯಬೇಕು?', 'नमस्ते! 👋 मैं आयोजन, दान, स्वयंसेवा या हमारे कार्यक्रमों में मदद कर सकता हूँ। आप क्या जानना चाहेंगे?') };
   if (key === 'payment' || has(s, PAYMENT_WORDS)) {
@@ -36,19 +36,19 @@ function builtInAnswer(text, key) {
   }
   if (has(s, ['80g', 'tax', 'receipt', 'ರಸೀದಿ', 'रसीद', 'कर'])) {
     const st = G.DB.settings();
-    return { html: Tx(`A receipt with a sequential number is generated for every successful donation. Add your PAN while donating so it can be printed on the receipt. ${st.reg80G ? 'Our 80G registration: <b>' + esc(st.reg80G) + '</b>.' : 'Our 80G/12A registration details will be shown here once configured by the Foundation — please confirm with our team before claiming a deduction.'}`,
-      'ಪ್ರತಿ ಯಶಸ್ವಿ ದೇಣಿಗೆಗೆ ಕ್ರಮಸಂಖ್ಯೆಯ ರಸೀದಿ ರಚನೆಯಾಗುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿ PAN ಬರಲು ದೇಣಿಗೆ ಸಮಯದಲ್ಲಿ ನಮೂದಿಸಿ. 80G ವಿವರಗಳಿಗಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
-      'हर सफल दान पर क्रमांक वाली रसीद बनती है। रसीद पर PAN के लिए दान करते समय दर्ज करें। 80G विवरण के लिए कृपया हमारी टीम से पुष्टि करें।') };
+    return { html: Tx(`A receipt with a unique number is issued after we verify your payment. Add your PAN while donating so it can be printed on the receipt. ${st.reg80G ? 'Our 80G registration: <b>' + esc(st.reg80G) + '</b>.' : 'Our 80G/12A registration details will be shown here once configured by the Foundation — please confirm with our team before claiming a deduction.'}`,
+      'ನಾವು ಪಾವತಿಯನ್ನು ಪರಿಶೀಲಿಸಿದ ನಂತರ ವಿಶಿಷ್ಟ ಸಂಖ್ಯೆಯ ರಸೀದಿ ನೀಡಲಾಗುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿ PAN ಬರಲು ದೇಣಿಗೆ ಸಮಯದಲ್ಲಿ ನಮೂದಿಸಿ. 80G ವಿವರಗಳಿಗಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+      'भुगतान का सत्यापन होने के बाद अलग क्रमांक वाली रसीद जारी की जाती है। रसीद पर PAN के लिए दान करते समय दर्ज करें। 80G विवरण के लिए कृपया हमारी टीम से पुष्टि करें।') };
   }
-  if (has(s, ['donat', 'ದೇಣಿಗೆ', 'दान', 'money', 'upi', 'sponsor'])) return { html: Tx('You can donate one-time or monthly by UPI, card or net-banking from the <a href="donate.html">Donate page</a>. Choose a program or “Where needed most”.', '<a href="donate.html">ದೇಣಿಗೆ ಪುಟ</a>ದಲ್ಲಿ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಮೂಲಕ ಒಂದು ಬಾರಿ ಅಥವಾ ಮಾಸಿಕ ದೇಣಿಗೆ ನೀಡಬಹುದು.', '<a href="donate.html">दान पृष्ठ</a> से UPI, कार्ड या नेटबैंकिंग द्वारा एक बार या मासिक दान कर सकते हैं।') };
+  if (has(s, ['donat', 'ದೇಣಿಗೆ', 'दान', 'money', 'upi', 'sponsor'])) return { html: Tx('Donate by UPI from the <a href="donate.html">Donate page</a>. Your contribution supports all our work. We issue your receipt after we confirm the money in our bank account.', '<a href="donate.html">ದೇಣಿಗೆ ಪುಟ</a>ದಲ್ಲಿ UPI ಮೂಲಕ ದೇಣಿಗೆ ನೀಡಿ. ನಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಯಲ್ಲಿ ಹಣ ದೃಢಪಟ್ಟ ನಂತರ ರಸೀದಿ ನೀಡುತ್ತೇವೆ.', '<a href="donate.html">दान पृष्ठ</a> से UPI द्वारा दान करें। हमारे बैंक खाते में राशि की पुष्टि होने के बाद हम रसीद जारी करते हैं।') };
   if (has(s, ['event', 'ಕಾರ್ಯಕ್ರಮ', 'आयोजन', 'camp', 'drive'])) {
     const ev = upcoming().slice(0, 3);
     return { html: ev.length ? Tx('Upcoming events:', 'ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು:', 'आगामी आयोजन:') + '<ul class="chat-list">' + ev.map((e) => `<li><a href="events.html#${esc(e.slug)}">${esc(tr(e.title))}</a> — ${G.fmtDate(e.date)}</li>`).join('') + '</ul>' : Tx('No events are scheduled right now.', 'ಈಗ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮ ನಿಗದಿಯಾಗಿಲ್ಲ.', 'अभी कोई आयोजन निर्धारित नहीं है।') };
   }
   if (has(s, ['volunteer', 'ಸ್ವಯಂ', 'स्वयं', 'join'])) return { html: Tx('Register on the <a href="volunteer.html">Volunteer page</a> with a government ID. After admin approval you get a digital badge, tasks and a certificate.', '<a href="volunteer.html">ಸ್ವಯಂಸೇವಕ ಪುಟ</a>ದಲ್ಲಿ ಗುರುತಿನ ಚೀಟಿಯೊಂದಿಗೆ ನೋಂದಾಯಿಸಿ. ಅನುಮೋದನೆಯ ನಂತರ ಬ್ಯಾಡ್ಜ್, ಕಾರ್ಯಗಳು ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ ಸಿಗುತ್ತದೆ.', '<a href="volunteer.html">स्वयंसेवक पृष्ठ</a> पर सरकारी ID के साथ पंजीकरण करें। स्वीकृति के बाद बैज, कार्य और प्रमाणपत्र मिलेगा।') };
   if (has(s, ['goshala', 'cow', 'visit', 'ಗೋ', 'गौ', 'timing', 'hours'])) return { html: Tx(`Please call us to confirm goshala visit timings: ${call}.`, `ಗೋಶಾಲೆ ಭೇಟಿ ಸಮಯ ದೃಢೀಕರಿಸಲು ಕರೆ ಮಾಡಿ: ${call}.`, `गौशाला भ्रमण का समय जानने के लिए कॉल करें: ${call}।`) };
-  if (has(s, ['contact', 'phone', 'address', 'email', 'whatsapp', 'ಸಂಪರ್ಕ', 'संपर्क', 'where', 'location'])) return { html: `📍 ${o.address}<br>📞 ${o.phones.map((p) => `<a href="tel:${p.tel}">${p.display}</a>`).join(', ')}<br>✉️ <a href="mailto:${o.email}">${o.email}</a><br><a href="${o.waLink()}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp</a>` };
-  if (has(s, ['program', 'tree', 'yoga', 'women', 'ಕಾರ್ಯಕ್ರಮಗಳು', 'कार्यक्रम'])) return { html: Tx('See all our <a href="programs.html">programs</a>: ', 'ನಮ್ಮ <a href="programs.html">ಕಾರ್ಯಕ್ರಮಗಳು</a>: ', 'हमारे <a href="programs.html">कार्यक्रम</a>: ') + G.DB.all('programs').map((p) => esc(p.icon + ' ' + tr(p.title))).join(', ') };
+  if (has(s, ['contact', 'phone', 'address', 'email', 'whatsapp', 'ಸಂಪರ್ಕ', 'संपर्क', 'where', 'location'])) return { html: `📍 ${o.address}<br>📞 ${o.phones.map((p) => G.phoneHTML(p)).join(', ')}<br>✉️ <a href="mailto:${o.email}">${o.email}</a><br><a href="${o.waLink()}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp</a>` };
+  if (has(s, ['program', 'training', 'couple', 'stress', 'tree', 'yoga', 'women', 'ಕಾರ್ಯಕ್ರಮಗಳು', 'कार्यक्रम'])) return { html: Tx('See all our <a href="programs.html">programs</a>: ', 'ನಮ್ಮ <a href="programs.html">ಕಾರ್ಯಕ್ರಮಗಳು</a>: ', 'हमारे <a href="programs.html">कार्यक्रम</a>: ') + G.DB.all('programs').map((p) => esc(p.icon + ' ' + tr(p.title))).join(', ') };
   return { html: Tx("I'm not sure about that one. I can help with events, donating, volunteering and our programs — or type “talk to admin” and our team will follow up.", 'ಇದರ ಬಗ್ಗೆ ಖಚಿತವಿಲ್ಲ. ಕಾರ್ಯಕ್ರಮಗಳು, ದೇಣಿಗೆ, ಸ್ವಯಂಸೇವೆ ಬಗ್ಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ — ಅಥವಾ “admin” ಎಂದು ಬರೆಯಿರಿ, ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.', 'इस बारे में पक्का नहीं। मैं आयोजन, दान, स्वयंसेवा में मदद कर सकता हूँ — या “admin” लिखें, हमारी टीम संपर्क करेगी।'), ticket: has(s, ['admin', 'human', 'support', 'agent', 'person', 'team']) ? text : undefined };
 }
 

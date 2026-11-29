@@ -5,22 +5,10 @@ import { donationSummary, filterDonations } from '../lib/adminLogic.js';
 import { openModal, toast } from '../ui/feedback.jsx';
 import { Table, Btn, Chip, Mic, VoicePicker, useSticky, aiPost, aiMsg, downloadCsv } from './shared.jsx';
 
-export const donationCsvColumns = [[(r) => r.createdAt.slice(0, 10), 'Date'], ['receiptNo', 'Receipt'], ['donorName', 'Donor'], ['donorEmail', 'Email'], ['donorPhone', 'Phone'], ['donorPan', 'PAN'], ['program', 'Programme'], ['amount', 'Amount INR'], ['frequency', 'Frequency'], ['method', 'Method'], ['status', 'Status'], ['paymentId', 'Payment ID']];
+export const donationCsvColumns = [[(r) => r.createdAt.slice(0, 10), 'Date'], ['receiptNo', 'Receipt'], ['donorName', 'Donor'], ['donorEmail', 'Email'], ['donorPhone', 'Phone'], ['donorPan', 'PAN'], ['program', 'Programme'], ['amount', 'Amount INR'], ['frequency', 'Frequency'], ['method', 'Method'], ['status', 'Status'], ['paymentId', 'Payment ID'], ['reference', 'Donation reference'], ['utr', 'UTR'], ['verifiedAt', 'Verified at'], ['rejectReason', 'Rejection reason'], ['message', 'Message']];
 export const exportDonations = (rows) => { downloadCsv('donations.csv', donationCsvColumns, rows); G.audit('EXPORT', 'donations'); };
 const toVerify = () => G.DB.all('donations').filter((d) => d.status === 'PENDING' && d.source === 'UPI_DIRECT');
 const Donor = ({ r, phone }) => <>{r.donorName}<br /><small>{r.donorEmail + (phone ? ' · ' + r.donorPhone : '')}</small></>;
-
-async function decide(id, ok) {
-  const d = G.DB.get('donations', id);
-  if (!d || d.status !== 'PENDING') return;
-  if (!confirm(ok ? `Have you seen ${G.inr(d.amount)} with reference ${d.utr} in the bank statement? A receipt will be issued.` : 'Mark this payment as not received?')) return;
-  try {
-    if (d.cloud) await G.cloud.verifyDonation(id, ok);
-    else { G.DB.update('donations', id, { status: ok ? 'CAPTURED' : 'FAILED', paymentId: 'UTR ' + d.utr }); if (ok) G.Donations.issueReceipt(id); }
-    G.audit(ok ? 'UPI_VERIFIED' : 'UPI_REJECTED', 'donation', id, G.inr(d.amount) + ' · ref ' + d.utr);
-    toast(ok ? 'Verified, receipt issued' : 'Marked as not received', ok ? '✅' : 'ℹ️');
-  } catch (e) { toast('Not saved: ' + e.message, '⚠️'); }
-}
 
 function OfflineForm({ close, done }) {
   const programs = G.DB.all('programs').map((p) => tr(p.title)).concat('Where needed most');
@@ -54,6 +42,7 @@ function OfflineForm({ close, done }) {
       let rec;
       if (G.cloud && G.cloud.canWrite()) rec = await G.cloud.addOffline(d);
       else { rec = G.DB.add('donations', { donorPan: '', frequency: 'ONE_TIME', status: 'CAPTURED', source: 'OFFLINE', userEmail: d.donorEmail, orderId: 'offline_' + Date.now().toString(36), paymentId: d.note, receiptNo: '', demo: true, ...d }); G.Donations.issueReceipt(rec.id); }
+      if (rec.cloud) G.receipt.file(rec).catch((x) => toast('The receipt file was not stored yet: ' + x.message + ' Press PDF to try again.', '⚠️'));
       G.audit('OFFLINE_DONATION', 'donation', rec.id, G.inr(amount) + ' · ' + d.method); toast('Recorded, receipt created', '✅'); done(); close();
     } catch (x) { setSaving(false); toast('Not saved: ' + x.message, '⚠️'); }
   };
@@ -126,7 +115,7 @@ function Ledger({ f, change }) {
   return (
     <>
       <div className="toolbar">
-        <input className="search" id="dq" placeholder="Search name / email / receipt" value={f.q} onChange={(e) => change({ q: e.target.value })} />
+        <input className="search" id="dq" placeholder="Search name / amount / receipt / UTR" value={f.q} onChange={(e) => change({ q: e.target.value })} />
         {select('dst', 'st', ['ALL', 'CAPTURED', 'PENDING', 'FAILED'])}
         {select('dpg', 'pg', ['ALL', ...new Set(all.map((d) => d.program))])}
         {select('dmd', 'md', ['ALL', ...new Set(all.map((d) => d.method))])}
@@ -138,8 +127,9 @@ function Ledger({ f, change }) {
         cols={[[(r) => G.fmtDate(r.createdAt), 'Date'], [(r) => <Donor r={r} />, 'Donor'], ['program', 'Programme'], [(r) => <><b>{G.inr(r.amount)}</b>{r.frequency === 'MONTHLY' ? ' 🔁' : ''}</>, 'Amount'], ['method', 'Method'], [(r) => <><Chip s={r.status} />{r.demo && !G.present && <> <span className="chip warn">demo</span></>}</>, 'Status'], [(r) => r.receiptNo || '—', 'Receipt']]}
         rows={rows}
         actions={(r) => <>
-          {r.source === 'UPI_DIRECT' && r.status === 'PENDING' ? <Btn kind="btn-primary" onClick={() => decide(r.id, true)}>✔ Verify</Btn> : r.source ? null : <Btn onClick={() => sync(r.id)}>🔄 Sync</Btn>}
-          {r.status === 'CAPTURED' ? <><Btn onClick={() => { if (!G.Donations.openReceipt(r.id)) toast('Allow pop-ups', '⚠️'); }}>📄 PDF</Btn><Btn onClick={() => share(r.id)}>✉️ Send</Btn></> : r.source ? null : <Btn onClick={() => capture(r.id)}>Mark captured</Btn>}
+          {r.source === 'UPI_DIRECT' && r.status === 'PENDING' ? <Btn kind="btn-primary" onClick={() => G.donAdmin.verify(r.id)}>✔ Verify</Btn> : r.source ? null : <Btn onClick={() => sync(r.id)}>🔄 Sync</Btn>}
+          {r.status === 'CAPTURED' ? <><Btn onClick={() => { if (!G.Donations.openReceipt(r.id)) toast('There is no receipt for this record.', 'ℹ️'); }}>📄 PDF</Btn><Btn onClick={() => share(r.id)}>✉️ Send</Btn></> : r.source ? null : <Btn onClick={() => capture(r.id)}>Mark captured</Btn>}
+          <Btn onClick={() => G.donAdmin.history(r.id)}>🕘</Btn>
         </>}
       />
     </>
@@ -154,12 +144,13 @@ export default function Donations() {
     <>
       <div className="toolbar"><h3 style={{ flex: 1 }}>Donations & receipts</h3>
         <Btn kind="btn-orange" onClick={() => openModal({ wide: true, title: '✨ Record an offline gift', render: (close) => <OfflineForm close={close} done={() => change({ tab: 'ledger' })} /> })}>✨ Record offline gift</Btn>
-        <Btn kind="btn-primary" onClick={() => exportDonations(filterDonations(G.DB.all('donations'), f))}>⬇ Export Excel/CSV</Btn></div>
+        <Btn kind="btn-primary" onClick={() => exportDonations(filterDonations(G.DB.all('donations'), f))}>⬇ Export Excel/CSV</Btn>
+        <Btn onClick={() => G.donAdmin.setup()}>🔖 Receipt stamp & signature</Btn></div>
       <div className="toolbar">{[['ledger', '📒 All'], ['verify', '🔎 To verify (' + toVerify().length + ')'], ['monthly', '🔁 Monthly donors'], ['reports', '📊 Reports']].map(([key, label]) => <Btn key={key} kind={f.tab === key ? 'btn-primary' : 'btn-ghost'} onClick={() => change({ tab: key })}>{label}</Btn>)}</div>
       {f.tab === 'verify' && <>
-        <p style={{ fontSize: '.84rem', marginBottom: 8 }}>Find each reference in the bank statement before pressing Verify. A receipt is created only then.</p>
-        <Table cols={[[(r) => G.fmtDate(r.createdAt), 'Date'], [(r) => <Donor r={r} phone />, 'Donor'], ['program', 'Programme'], [(r) => <b>{G.inr(r.amount)}</b>, 'Amount'], [(r) => <code>{r.utr}</code>, 'UPI reference']]} rows={toVerify()}
-          actions={(r) => <><Btn kind="btn-primary" onClick={() => decide(r.id, true)}>✔ Verify</Btn><Btn onClick={() => decide(r.id, false)}>✖ Not received</Btn></>} />
+        <p style={{ fontSize: '.84rem', marginBottom: 8 }}>Find each UTR in the bank statement first. A receipt is created only when you approve.</p>
+        <Table cols={[[(r) => G.fmtDate(r.createdAt), 'Date'], [(r) => <Donor r={r} phone />, 'Donor'], ['program', 'Programme'], [(r) => <b>{G.inr(r.amount)}</b>, 'Amount'], [(r) => <><code>{r.utr}</code>{r.reference && <><br /><small>{r.reference}</small></>}</>, 'UTR / reference']]} rows={toVerify()}
+          actions={(r) => <><Btn kind="btn-primary" onClick={() => G.donAdmin.verify(r.id)}>✔ Check & verify</Btn><Btn onClick={() => G.donAdmin.history(r.id)}>🕘 History</Btn></>} />
       </>}
       {f.tab === 'monthly' && <>
         <p style={{ fontSize: '.84rem', marginBottom: 8 }}><b>{live.length}</b> active · <b>{G.inr(live.reduce((a, d) => a + d.amount, 0))}</b>{` pledged per month · ${monthly.length - live.length} stopped. Automatic monthly debits start with the payment gateway.`}</p>

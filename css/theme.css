@@ -1,0 +1,86 @@
+/* Colour themes. Loaded last on every page. Light = soft sage instead of white, so the mouse pointer stays visible. */
+:root {
+  --page: #dbe5d8; --surface: #eaf1e7; --surface-2: #e0e9dd; --surface-rgb: 234, 241, 231;
+  --tint-green: #d3e6d6; --tint-amber: #f3e4cb; --tint-red: #f3d6d3; --tint-blue: #d5e4f0;
+  --heading: #0f4d2a; --link: #145c33; --ink-red: #8f1a1a; --ink-amber: #8a2f0f;
+  --bg-card: var(--surface); --bg-cream: var(--page); --primary-soft: #d3e6d6; --border-color: #c3d2c1; --border-warm: #d5d0be;
+  --text-main: #1c2620; --text-muted: #3d4a41; --text-light: #55615a;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1812; --surface: #17251c; --surface-2: #1d2e23; --surface-rgb: 23, 37, 28;
+  --tint-green: #1e3828; --tint-amber: #3a2d17; --tint-red: #3e2120; --tint-blue: #172b3c;
+  --heading: #9fe6b8; --link: #86dba3; --ink-red: #fca5a5; --ink-amber: #fdba74;
+  --primary-soft: #1e3828; --border-color: #31483a; --border-warm: #3a4536;
+  --text-main: #e8f1ea; --text-muted: #c7d5cb; --text-light: #a3b6a8;
+}
+
+body { background-color: var(--page); color: var(--text-main); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), select, textarea { background-color: var(--surface-2); color: var(--text-main); }
+.field.bad input, .field.bad select, .field.bad textarea { background-color: var(--tint-red); }
+
+/* the banner's text box */
+.hero-section .hero-left-glass-box { background: rgba(var(--surface-rgb), .93) !important; }
+html[data-theme="dark"] .hero-heading, html[data-theme="dark"] .hero-subheading, html[data-theme="dark"] .hero-bullet-item { color: var(--text-main); }
+html[data-theme="dark"] .hero-bullet-icon { fill: var(--link); }
+html[data-theme="dark"] .hero-btn-secondary { background: var(--surface-2); color: var(--heading); border-color: var(--heading); }
+html[data-theme="dark"] .hero-global { color: #fdba74; }
+
+/* colours written directly on elements by the page scripts */
+[style*="background:#fff"], [style*="background: #fff"], [style*="background: rgb(255, 255, 255)"],
+[style*="background:#f1f5f9"], [style*="background:#f6faf7"], [style*="background: rgb(246, 250, 247)"], [style*="background: rgb(241, 245, 249)"] { background: var(--surface-2) !important; }
+html[data-theme="dark"] :is([style*="color:#1f2937"], [style*="color: rgb(31, 41, 55)"], [style*="color:#374151"], [style*="color: rgb(55, 65, 81)"], [style*="color:#334155"], [style*="color: rgb(51, 65, 85)"]) { color: var(--text-main) !important; }
+html[data-theme="dark"] :is([style*="color:#4b5563"], [style*="color: rgb(75, 85, 99)"], [style*="color:#555"], [style*="color: rgb(85, 85, 85)"]) { color: var(--text-muted) !important; }
+html[data-theme="dark"] :is([style*="color:#6b7280"], [style*="color: rgb(107, 114, 128)"], [style*="color:#9ca3af"], [style*="color: rgb(156, 163, 175)"]) { color: var(--text-light) !important; }
+html[data-theme="dark"] :is([style*="color:#0f4d2a"], [style*="color: rgb(15, 77, 42)"], [style*="color:#156637"], [style*="color: rgb(21, 102, 55)"], [style*="color:#166534"], [style*="color: rgb(22, 101, 52)"], [style*="color:var(--primary-dark)"], [style*="color: var(--primary-dark)"]) { color: var(--heading) !important; }
+html[data-theme="dark"] :is([style*="color:#1e40af"], [style*="color: rgb(30, 64, 175)"]) { color: #93c5fd !important; }
+
+/* these must stay white: a QR code has to scan, and receipts are paper */
+.upi-grid .qr-box img, #upiQr, .gd-sample { background: #fff; }
+html[data-theme="dark"] img:not([src$=".jpg"]):not([src$=".png"]) { filter: none; }
+
+/* ---------- settings: the button in the top bar and the page ---------- */
+.settings-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); font-size: 1rem; line-height: 1; text-decoration: none; }
+.theme-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.theme-pick button, .set-pick > button { border: 1px solid var(--border-color); background: var(--surface-2); color: var(--text-main); border-radius: 8px; padding: 9px 13px; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.set-pick > button[aria-pressed="true"],
+html[data-theme-choice="light"] .theme-pick [data-theme-set="light"], html[data-theme-choice="dark"] .theme-pick [data-theme-set="dark"], html[data-theme-choice="system"] .theme-pick [data-theme-set="system"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.set-grid { display: grid; gap: 14px; max-width: 780px; margin: 0 auto; }
+.set-card h3 { color: var(--heading); margin-bottom: 6px; font-size: 1.1rem; }
+.set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-color); }
+.set-row:first-of-type { border-top: 0; }
+.set-name { flex: 1 1 220px; } .set-name small { display: block; color: var(--text-light); }
+.set-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.set-pick > .theme-pick { display: flex; }
+.set-who { margin: 4px 0 12px; overflow-wrap: anywhere; }
+
+/* ---------- accessibility choices ---------- */
+html[data-font="large"] { font-size: 18px; }
+html[data-font="larger"] { font-size: 20px; }
+html[data-readable] { --text-muted: var(--text-main); --text-light: var(--text-main); }
+html[data-readable] body { line-height: 1.75; letter-spacing: .012em; }
+html[data-readable] :is(p, li) { line-height: 1.85; }
+html[data-readable] :is(.hero-script-slogan, .brand-tagline, .hero-subheading, .power-band h3) { font-family: var(--font-main); font-style: normal; }
+html[data-readable] :is(main, .wrap, #detail) a:not([class*="btn"]):not(.pill):not(.img) { text-decoration: underline; }
+html[data-bell="off"] .bell-wrap { display: none; }
+
+/* written straight onto a photograph: the same dark green in both themes */
+.hero-section .hero-script-slogan { color: #0f4d2a !important; text-shadow: 0 2px 8px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.9); }
+
+/* ---------- programme pictures are shown whole (no cropping); a blurred copy fills the spare room ---------- */
+.prog-card .img { height: auto; aspect-ratio: 3 / 2; display: block; position: relative; overflow: hidden; }
+.prog-card .img::after { content: none; }
+.prog-card .img::before { content: ''; position: absolute; inset: 0; -webkit-backdrop-filter: blur(14px) brightness(.85); backdrop-filter: blur(14px) brightness(.85); }
+.prog-card .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.prog-card .img { overflow: visible; }
+.prog-page .detail img.detail-img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+.prog-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.aware-btn { white-space: normal; text-align: center; line-height: 1.3; }
+
+/* ---------- awareness pictures: diagrams and posters are shown whole ---------- */
+.art-card .cover { height: auto; aspect-ratio: 16 / 9; }
+.art-card .cover-img { object-fit: contain; }
+article.detail > img.detail-img { width: auto; max-width: 100%; height: auto; max-height: 520px; object-fit: contain; margin-left: auto; margin-right: auto; }
+.art-body ul { margin: 8px 0 14px 20px; } .art-body h3 { margin: 18px 0 8px; color: var(--heading); }
+/* the Foundation's own plantation photographs keep filling their space, as before */
+.prog-card .img img[src*="assets/gallery/"] { object-fit: cover; }

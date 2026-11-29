@@ -10,7 +10,7 @@
 const ORG = {
   name: 'Green India Gokul Foundation',
   address: 'No. 17A, 3rd Floor, Aditya Layout, H T Lane, New Kalkere Main Road, Ramamurthy Nagar, Bengaluru - 560016, Karnataka, India',
-  phones: ['+91 93412 29667', '+91 93531 21523'],
+  phones: ['9483563647', '9483563847'],
   email: 'greenindiagokulfoundation@gmail.com'
 };
 const LANG_NAME = { en: 'English', kn: 'Kannada (ಕನ್ನಡ)', hi: 'Hindi (हिन्दी)', ta: 'Tamil (தமிழ்)', te: 'Telugu (తెలుగు)', ml: 'Malayalam (മലയാളം)' };
@@ -31,7 +31,7 @@ function cleanMessages(msgs) {
 const line = (v, n) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').slice(0, n || 160);
 
 function systemPrompt(lang, ctx) {
-  const programs = Array.isArray(ctx && ctx.programs) ? ctx.programs.slice(0, 8).map((p) => '- ' + line(p, 380)).join('\n') : '';
+  const programs = Array.isArray(ctx && ctx.programs) ? ctx.programs.slice(0, 12).map((p) => '- ' + line(p, 380)).join('\n') : '';
   const events = Array.isArray(ctx && ctx.events) ? ctx.events.slice(0, 6).map((e) => `- ${line(e.title, 80)} | ${line(e.date, 20)} | ${line(e.location, 80)}${e.tentative ? ' | tentative' : ''}`).join('\n') : '';
   return `You are "Gokul Sewa Mitra", the friendly 24/7 assistant on the website of ${ORG.name}, a non-profit in Bengaluru, India.
 
@@ -39,10 +39,10 @@ FACTS YOU MAY USE (nothing else is known):
 - Office: ${ORG.address}
 - Phones / WhatsApp: ${ORG.phones.join(', ')}
 - Email: ${ORG.email}
-- Website pages: donate.html, volunteer.html, events.html, gallery.html, programs.html, awareness.html, environment.html (Save Environment campaign and Green Pledge), contact.html
+- Website pages: donate.html, volunteer.html, events.html, gallery.html, programs.html, awareness.html, contact.html
 - Donating, registering for events and volunteering need a free account: visitors are asked to log in or sign up first.
-- Save Environment campaign (environment.html): slogan "There is only one Earth". It has a Green Pledge with exactly 5 points: plant more trees; protect every drop of water; avoid using plastic; reduce, reuse, recycle; save natural resources. The page also explains the health effects of air pollution, "future combat strategies", and offers the Foundation's awareness brochure (Kannada + English) as a PDF download. Do not describe the campaign in any other way.
-- Donations: one-time or monthly, via UPI / card / net-banking, program-wise; a numbered receipt is issued for each successful donation.
+- Environment awareness: awareness.html has articles from the Foundation's awareness brochure (only one Earth; five actions: plant more trees, protect water, avoid plastic, reduce-reuse-recycle, save natural resources; health effects of air pollution; trees and clean air; future strategies), with the brochure (Kannada + English) as a PDF.
+- Donations: by UPI only, from the donate page, to the Foundation's overall mission (not to one program). The donor sends the 12-digit UPI transaction ID; the payment stays awaiting verification until staff find it in the bank account, and only then is a numbered receipt issued. Card payments and automatic monthly giving are not available.
 - Volunteering: apply on volunteer.html with a government ID; admin approves; then badge, tasks, attendance and certificate.
 Programs:
 ${programs || '- (not provided)'}

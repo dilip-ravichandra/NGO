@@ -72,7 +72,7 @@
   function header() {
     const o = G.ORG, u = G.Auth.current(), t = G.t;
     const progLinks = G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order)
-      .map((p) => `<a class="dropdown-item" href="programs.html#${p.slug}">${p.icon} ${G.esc(G.tr(p.title))}</a>`).join('');
+      .map((p) => `<a class="dropdown-item" href="${G.programHref(p)}">${p.icon} ${G.esc(G.tr(p.title))}</a>`).join('');
     const cur = G.lang();
     const moreActive = cur !== 'en' && cur !== 'kn';
     const moreLabel = moreActive ? G.LANGS.find((l) => l.c === cur).l : 'More';
@@ -84,7 +84,7 @@
     const profile = u
       ? `<div class="profile-wrap"><button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" title="${G.esc(u.name)}"><span class="avatar">${G.esc(u.name.trim()[0].toUpperCase())}</span><span class="pname">${G.esc(u.name.split(' ')[0])}</span> ▾</button>
           <div class="profile-menu" role="menu"><div class="pm-head"><b>${G.esc(u.name)}</b><small>${G.esc(u.email)}</small></div>
-            <a role="menuitem" href="${dash}">${/ADMIN/.test(u.role) ? '🛠️ Admin portal' : '📊 ' + t('nav.account')}</a><a role="menuitem" href="donate.html">💚 ${t('btn.donate')}</a><a role="menuitem" href="#" id="logoutLink">🚪 ${t('nav.logout')}</a></div></div>`
+            <a role="menuitem" href="${dash}">${/ADMIN/.test(u.role) ? '🛠️ Admin portal' : '📊 ' + t('nav.account')}</a><a role="menuitem" href="donate.html">💚 ${t('btn.donate')}</a><a role="menuitem" href="settings.html">⚙️ ${t('nav.settings')}</a><a role="menuitem" href="#" id="logoutLink">🚪 ${t('nav.logout')}</a></div></div>`
       : `<div class="profile-wrap"><button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" title="${t('nav.login')} / ${t('nav.signup')}"><span class="avatar">👤</span><span class="pname">${t('nav.login')}</span> ▾</button>
           <div class="profile-menu" role="menu"><div class="pm-head"><b>Welcome 🙏</b><small>Sign in to donate, volunteer and track receipts</small></div>
             <a role="menuitem" href="login.html" class="pm-login">🔑 ${t('nav.login')}</a><a role="menuitem" href="signup.html" class="pm-signup">✨ ${t('nav.signup')}</a></div></div>`;
@@ -92,21 +92,20 @@
     <header class="top-bar">
       <div class="top-bar-left">
         <a href="mailto:${o.email}" class="top-bar-contact">✉️ ${o.email}</a><span class="top-bar-sep">|</span>
-        ${o.phones.map((p) => `<a href="tel:${p.tel}" class="top-bar-contact">📞 ${p.display}</a>`).join('<span class="top-bar-sep">|</span>')}
+        ${o.phones.map((p) => `<span class="top-bar-contact" data-notr>📞 ${G.phoneHTML(p)}</span>`).join('<span class="top-bar-sep">|</span>')}
       </div>
       <div class="top-bar-center" data-i18n="top.tag">${t('top.tag')}</div>
-      <div class="top-bar-right"><div class="lang-switch" role="group" aria-label="Language">${langs}</div>${profile}
-        <a href="${o.waLink('Hello, I would like to know more about Green India Gokul Foundation')}" target="_blank" rel="noopener" class="social-icon-btn wa" title="WhatsApp">💬</a></div>
+      <div class="top-bar-right"><div class="lang-switch" role="group" aria-label="Language">${langs}</div><a href="settings.html" class="settings-btn" aria-label="Settings" title="Settings">⚙️</a>${profile}</div>
     </header>
     <nav class="main-header">
       <a href="index.html" class="header-brand"><img src="assets/logo-emblem.svg" alt="Green India Gokul Foundation emblem" class="brand-logo-img" width="64" height="64">
         <div class="brand-text-block"><h1 class="brand-name">${o.name}</h1><p class="brand-tagline">Nature • Cow Welfare • Health • Skill Development • Rural Prosperity</p></div></a>
       <ul class="nav-menu">
         <li class="nav-item"><a href="index.html" class="nav-link${P('home')}" data-i18n="nav.home">${t('nav.home')}</a></li>
-        <li class="nav-item"><a href="programs.html" class="nav-link${P('programs')}">${t('nav.programs')} ▾</a><div class="nav-dropdown">${progLinks}</div></li>
+        <li class="nav-item"><a href="programs.html" class="nav-link${P('programs')}${P('program')}">${t('nav.programs')} ▾</a><div class="nav-dropdown">${progLinks}</div></li>
         <li class="nav-item"><a href="events.html" class="nav-link${P('events')}" data-i18n="nav.events">${t('nav.events')}</a></li>
         <li class="nav-item"><a href="gallery.html" class="nav-link${P('gallery')}" data-i18n="nav.gallery">${t('nav.gallery')}</a></li>
-        <li class="nav-item"><a href="awareness.html" class="nav-link${P('awareness')}${P('environment')}">${t('nav.awareness')} ▾</a><div class="nav-dropdown"><a class="dropdown-item" href="awareness.html">📰 ${t('nav.articles')}</a><a class="dropdown-item" href="environment.html">🌍 ${t('nav.campaign')}</a></div></li>
+        <li class="nav-item"><a href="awareness.html" class="nav-link${P('awareness')}${P('article')}">${t('nav.awareness')}</a></li>
         <li class="nav-item"><a href="volunteer.html" class="nav-link${P('volunteer')}" data-i18n="nav.volunteer">${t('nav.volunteer')}</a></li>
         <li class="nav-item"><a href="contact.html" class="nav-link${P('contact')}" data-i18n="nav.contact">${t('nav.contact')}</a></li>
         <li class="nav-item"><a href="donate.html" class="donate-btn-header" data-i18n="btn.donate">${t('btn.donate')}</a></li>
@@ -125,7 +124,7 @@
         <div class="lang-switch" style="margin-bottom:14px">${G.LANGS.map((l) => `<button class="lang-btn dark${G.lang() === l.c ? ' on' : ''}" data-lang="${l.c}">${l.l}</button>`).join('')}</div>
         <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;font-weight:600">
           ${L('index.html', '🏠', 'nav.home')}${L('programs.html', '🌳', 'nav.programs')}${L('events.html', '📅', 'nav.events')}${L('gallery.html', '📸', 'nav.gallery')}
-          ${L('awareness.html', '📰', 'nav.awareness')}${L('environment.html', '🌍', 'nav.campaign')}${L('volunteer.html', '👥', 'nav.volunteer')}${L('contact.html', '📞', 'nav.contact')}
+          ${L('awareness.html', '📰', 'nav.awareness')}${L('volunteer.html', '👥', 'nav.volunteer')}${L('contact.html', '📞', 'nav.contact')}${L('settings.html', '⚙️', 'nav.settings')}
           ${u ? L(/ADMIN/.test(u.role) ? 'admin.html' : 'dashboard.html', '👤', 'nav.account') : L('login.html', '🔑', 'nav.login') + L('signup.html', '✍️', 'nav.signup')}
         </ul>
         <a href="donate.html" class="donate-btn-header" style="margin-top:auto;justify-content:center;text-align:center">${t('btn.donate')} 💚</a>
@@ -135,18 +134,19 @@
   function footer() {
     const o = G.ORG, t = G.t, s = G.DB.settings();
     return `
-    <div class="bottom-ribbon-banner"><div class="ribbon-motto-text">— Let's Build a Green, Healthy and Prosperous India Together... —</div></div>
+    <div class="bottom-ribbon-banner"><div class="ribbon-motto-text">— Serve India. Serve the World. Together for a green, healthy and prosperous future. —</div></div>
     <footer class="site-footer"><div class="footer-grid">
       <div class="footer-col"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="assets/logo-emblem.svg" alt="" width="56" height="56" style="width:56px;height:56px;flex:none"><h4 style="margin:0;color:#fff">${o.name}</h4></div>
-        <p style="font-size:.82rem;line-height:1.55;color:#a7f3d0">Working for a greener, healthier and self-reliant India.</p>
+        <p style="font-size:.82rem;line-height:1.55;color:#a7f3d0">Serve India. Serve the World. Working for a greener, healthier and self-reliant future.</p>
         <p style="font-size:.74rem;color:#6ee7b7;margin-top:10px">${s.reg80G ? '80G: ' + G.esc(s.reg80G) : ''} ${s.reg12A ? '• 12A: ' + G.esc(s.reg12A) : ''}</p></div>
-      <div class="footer-col"><h4>${t('page.programs')}</h4><ul class="footer-links">${G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map((p) => `<li><a href="programs.html#${p.slug}">${G.esc(G.tr(p.title))}</a></li>`).join('')}</ul></div>
+      <div class="footer-col"><h4>${t('page.programs')}</h4><ul class="footer-links">${G.DB.all('programs').filter((p) => p.active).sort((a, b) => a.order - b.order).map((p) => `<li><a href="${G.programHref(p)}">${G.esc(G.tr(p.title))}</a></li>`).join('')}</ul></div>
       <div class="footer-col"><h4>${t('foot.links')}</h4><ul class="footer-links">
-        <li><a href="events.html">${t('nav.events')}</a></li><li><a href="gallery.html">${t('nav.gallery')}</a></li><li><a href="reports.html">Annual Reports</a></li><li><a href="awareness.html">${t('nav.awareness')}</a></li><li><a href="environment.html">🌍 ${t('nav.campaign')}</a></li>
+        <li><a href="events.html">${t('nav.events')}</a></li><li><a href="gallery.html">${t('nav.gallery')}</a></li><li><a href="reports.html">Annual Reports</a></li><li><a href="awareness.html">${t('nav.awareness')}</a></li>
         <li><a href="volunteer.html">${t('nav.volunteer')}</a></li><li><a href="donate.html">${t('btn.donate')}</a></li><li><a href="contact.html">${t('nav.contact')}</a></li></ul></div>
       <div class="footer-col"><h4>${t('foot.contact')}</h4>
         <p style="font-size:.8rem;color:#a7f3d0;margin-bottom:8px">📍 ${o.address}</p>
-        <p style="font-size:.8rem;color:#a7f3d0;margin-bottom:8px">${o.phones.map((p) => `📞 <a href="tel:${p.tel}" style="color:#a7f3d0">${p.display}</a>`).join('<br>')}</p>
+        <p style="font-size:.8rem;color:#a7f3d0;margin-bottom:8px" data-notr>${o.phones.map((p) => `📞 ${G.phoneHTML(p)}`).join('<br>')}</p>
+        <p style="font-size:.8rem;color:#a7f3d0;margin-bottom:8px">🏦 UPI / Banking: <span data-notr>${G.esc(o.banking)}</span>${G.copyBtn(o.banking)}</p>
         <p style="font-size:.8rem;margin-bottom:12px"><a href="mailto:${o.email}" style="color:#a7f3d0">✉️ ${o.email}</a></p>
         <form id="newsForm" class="footer-newsletter-input"><input type="email" required placeholder="${t('f.email')}" aria-label="${t('f.email')}"><button type="submit">${t('foot.join')}</button></form></div>
     </div>
@@ -162,7 +162,7 @@
   function chatShell() {
     const t = G.t;
     const waText = { en: 'Chat on WhatsApp', kn: 'WhatsApp ನಲ್ಲಿ ಮಾತನಾಡಿ', hi: 'WhatsApp पर बात करें', ta: 'WhatsApp-ல் பேசுங்கள்', te: 'WhatsAppలో మాట్లాడండి', ml: 'WhatsApp-ൽ സംസാരിക്കൂ' }[G.lang()] || 'Chat on WhatsApp';
-    return `<a class="wa-float" data-notr href="${G.ORG.waLink('Hello, I would like to know more about Green India Gokul Foundation')}" target="_blank" rel="noopener" aria-label="${waText}"><span class="wa-note">${waText}</span><span class="wa-dot"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.600L3 29l6.6-1.700A13 13 0 1 0 16 3zm0 2.4a10.600 10.600 0 1 1-5.4 19.700l-.4-.2-3.900 1 1-3.800-.2-.4A10.600 10.600 0 0 1 16 5.400zm-4.2 5.300c-.3 0-.700.100-1 .500-.4.400-1.300 1.300-1.300 3.100s1.300 3.600 1.500 3.800c.2.300 2.6 4 6.300 5.500 3.100 1.200 3.700 1 4.400.900.700-.1 2.200-.9 2.500-1.800.3-.9.3-1.600.2-1.800-.1-.2-.4-.3-.8-.5l-2.600-1.200c-.4-.1-.600-.2-.900.200l-1.200 1.500c-.2.3-.4.3-.8.100-.4-.2-1.600-.6-3-1.900-1.100-1-1.900-2.200-2.100-2.600-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.100-.3 0-.5 0-.7l-1.200-2.800c-.3-.7-.6-.6-.8-.6z"/></svg></span></a>` + `<button class="chat-launcher-btn" id="chatLauncher" aria-label="Open chat" title="${t('chat.title')}">💬</button>
+    return `<a class="wa-float" data-notr href="${G.ORG.waLink('Hello, I would like to know more about Green India Gokul Foundation')}" target="_blank" rel="noopener" aria-label="${waText}"><span class="wa-note">${waText}</span><span class="wa-dot"><img src="assets/whatsapp.png" alt="" width="56" height="56"></span></a>` + `<button class="chat-launcher-btn" id="chatLauncher" aria-label="Open chat" title="${t('chat.title')}">💬</button>
     <div class="chat-window" id="chatWindow" role="dialog" aria-label="${t('chat.title')}">
       <div class="chat-header"><div style="display:flex;align-items:center;gap:8px"><img src="assets/logo-emblem.svg" alt="" width="30" height="30" style="width:30px;height:30px;border-radius:50%;background:#fff"><div><div style="font-weight:700;font-size:.88rem">${t('chat.title')}</div><div style="font-size:.68rem;opacity:.85">● ${t('chat.sub')}</div></div></div>
         <button id="closeChat" aria-label="Close" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer">&times;</button></div>
@@ -194,7 +194,7 @@
         const t = G.Tickets.create({ category: 'CHAT_ESCALATION', name: f.get('name'), email: isMail ? f.get('contact') : '', phone: isMail ? '' : f.get('contact'), subject: 'Chat escalation', message: f.get('msg') });
         G.DB.update('chats', sess, { escalated: true, ticket: t.no });
         m.innerHTML = '✅ ' + Tx(`Ticket <b>${t.no}</b> created. Our team will contact you.`, `ಟಿಕೆಟ್ <b>${t.no}</b> ರಚಿಸಲಾಗಿದೆ. ನಮ್ಮ ತಂಡ ಶೀಘ್ರ ಉತ್ತರಿಸುತ್ತದೆ.`, `टिकट <b>${t.no}</b> बन गया है। हमारी टीम जल्द उत्तर देगी।`) +
-          `<br><a href="${o.waLink('Hello, my ticket is ' + t.no)}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp ${o.phones[0].display}</a>`;
+          `<br><a href="${o.waLink('Hello, my ticket is ' + t.no)}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp ${o.mainPhone.display}</a>`;
       });
     }
     function answer(text, key) {
@@ -212,19 +212,19 @@
       }
       if (has(s, ['80g', 'tax', 'receipt', 'ರಸೀದಿ', 'रसीद', 'कर'])) {
         const st = G.DB.settings();
-        return bot(Tx(`A receipt with a sequential number is generated for every successful donation. Add your PAN while donating so it can be printed on the receipt. ${st.reg80G ? 'Our 80G registration: <b>' + G.esc(st.reg80G) + '</b>.' : 'Our 80G/12A registration details will be shown here once configured by the Foundation — please confirm with our team before claiming a deduction.'}`,
-          'ಪ್ರತಿ ಯಶಸ್ವಿ ದೇಣಿಗೆಗೆ ಕ್ರಮಸಂಖ್ಯೆಯ ರಸೀದಿ ರಚನೆಯಾಗುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿ PAN ಬರಲು ದೇಣಿಗೆ ಸಮಯದಲ್ಲಿ ನಮೂದಿಸಿ. 80G ವಿವರಗಳಿಗಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
-          'हर सफल दान पर क्रमांक वाली रसीद बनती है। रसीद पर PAN के लिए दान करते समय दर्ज करें। 80G विवरण के लिए कृपया हमारी टीम से पुष्टि करें।'));
+        return bot(Tx(`A receipt with a unique number is issued after we verify your payment. Add your PAN while donating so it can be printed on the receipt. ${st.reg80G ? 'Our 80G registration: <b>' + G.esc(st.reg80G) + '</b>.' : 'Our 80G/12A registration details will be shown here once configured by the Foundation — please confirm with our team before claiming a deduction.'}`,
+          'ನಾವು ಪಾವತಿಯನ್ನು ಪರಿಶೀಲಿಸಿದ ನಂತರ ವಿಶಿಷ್ಟ ಸಂಖ್ಯೆಯ ರಸೀದಿ ನೀಡಲಾಗುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿ PAN ಬರಲು ದೇಣಿಗೆ ಸಮಯದಲ್ಲಿ ನಮೂದಿಸಿ. 80G ವಿವರಗಳಿಗಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+          'भुगतान का सत्यापन होने के बाद अलग क्रमांक वाली रसीद जारी की जाती है। रसीद पर PAN के लिए दान करते समय दर्ज करें। 80G विवरण के लिए कृपया हमारी टीम से पुष्टि करें।'));
       }
-      if (has(s, ['donat', 'ದೇಣಿಗೆ', 'दान', 'money', 'upi', 'sponsor'])) return bot(Tx('You can donate one-time or monthly by UPI, card or net-banking from the <a href="donate.html">Donate page</a>. Choose a program or “Where needed most”.', '<a href="donate.html">ದೇಣಿಗೆ ಪುಟ</a>ದಲ್ಲಿ UPI, ಕಾರ್ಡ್ ಅಥವಾ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಮೂಲಕ ಒಂದು ಬಾರಿ ಅಥವಾ ಮಾಸಿಕ ದೇಣಿಗೆ ನೀಡಬಹುದು.', '<a href="donate.html">दान पृष्ठ</a> से UPI, कार्ड या नेटबैंकिंग द्वारा एक बार या मासिक दान कर सकते हैं।'));
+      if (has(s, ['donat', 'ದೇಣಿಗೆ', 'दान', 'money', 'upi', 'sponsor'])) return bot(Tx('Donate by UPI from the <a href="donate.html">Donate page</a>. Your contribution supports all our work. We issue your receipt after we confirm the money in our bank account.', '<a href="donate.html">ದೇಣಿಗೆ ಪುಟ</a>ದಲ್ಲಿ UPI ಮೂಲಕ ದೇಣಿಗೆ ನೀಡಿ. ನಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಯಲ್ಲಿ ಹಣ ದೃಢಪಟ್ಟ ನಂತರ ರಸೀದಿ ನೀಡುತ್ತೇವೆ.', '<a href="donate.html">दान पृष्ठ</a> से UPI द्वारा दान करें। हमारे बैंक खाते में राशि की पुष्टि होने के बाद हम रसीद जारी करते हैं।'));
       if (has(s, ['event', 'ಕಾರ್ಯಕ್ರಮ', 'आयोजन', 'camp', 'drive'])) {
         const ev = G.DB.all('events').filter((e) => e.status === 'UPCOMING').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
         return bot(ev.length ? Tx('Upcoming events:', 'ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು:', 'आगामी आयोजन:') + '<ul class="chat-list">' + ev.map((e) => `<li><a href="events.html#${e.slug}">${G.esc(G.tr(e.title))}</a> — ${G.fmtDate(e.date)}</li>`).join('') + '</ul>' : Tx('No events are scheduled right now.', 'ಈಗ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮ ನಿಗದಿಯಾಗಿಲ್ಲ.', 'अभी कोई आयोजन निर्धारित नहीं है।'));
       }
       if (has(s, ['volunteer', 'ಸ್ವಯಂ', 'स्वयं', 'join'])) return bot(Tx('Register on the <a href="volunteer.html">Volunteer page</a> with a government ID. After admin approval you get a digital badge, tasks and a certificate.', '<a href="volunteer.html">ಸ್ವಯಂಸೇವಕ ಪುಟ</a>ದಲ್ಲಿ ಗುರುತಿನ ಚೀಟಿಯೊಂದಿಗೆ ನೋಂದಾಯಿಸಿ. ಅನುಮೋದನೆಯ ನಂತರ ಬ್ಯಾಡ್ಜ್, ಕಾರ್ಯಗಳು ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ ಸಿಗುತ್ತದೆ.', '<a href="volunteer.html">स्वयंसेवक पृष्ठ</a> पर सरकारी ID के साथ पंजीकरण करें। स्वीकृति के बाद बैज, कार्य और प्रमाणपत्र मिलेगा।'));
-      if (has(s, ['goshala', 'cow', 'visit', 'ಗೋ', 'गौ', 'timing', 'hours'])) return bot(Tx(`Please call us to confirm goshala visit timings: <a href="tel:${o.phones[0].tel}">${o.phones[0].display}</a>.`, `ಗೋಶಾಲೆ ಭೇಟಿ ಸಮಯ ದೃಢೀಕರಿಸಲು ಕರೆ ಮಾಡಿ: <a href="tel:${o.phones[0].tel}">${o.phones[0].display}</a>.`, `गौशाला भ्रमण का समय जानने के लिए कॉल करें: <a href="tel:${o.phones[0].tel}">${o.phones[0].display}</a>।`));
-      if (has(s, ['contact', 'phone', 'address', 'email', 'whatsapp', 'ಸಂಪರ್ಕ', 'संपर्क', 'where', 'location'])) return bot(`📍 ${o.address}<br>📞 ${o.phones.map((p) => `<a href="tel:${p.tel}">${p.display}</a>`).join(', ')}<br>✉️ <a href="mailto:${o.email}">${o.email}</a><br><a href="${o.waLink()}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp</a>`);
-      if (has(s, ['program', 'tree', 'yoga', 'women', 'ಕಾರ್ಯಕ್ರಮಗಳು', 'कार्यक्रम'])) return bot(Tx('See all our <a href="programs.html">programs</a>: ', 'ನಮ್ಮ <a href="programs.html">ಕಾರ್ಯಕ್ರಮಗಳು</a>: ', 'हमारे <a href="programs.html">कार्यक्रम</a>: ') + G.DB.all('programs').map((p) => p.icon + ' ' + G.esc(G.tr(p.title))).join(', '));
+      if (has(s, ['goshala', 'cow', 'visit', 'ಗೋ', 'गौ', 'timing', 'hours'])) return bot(Tx(`Please call us to confirm goshala visit timings: <a href="tel:${o.mainPhone.tel}">${o.mainPhone.display}</a>.`, `ಗೋಶಾಲೆ ಭೇಟಿ ಸಮಯ ದೃಢೀಕರಿಸಲು ಕರೆ ಮಾಡಿ: <a href="tel:${o.mainPhone.tel}">${o.mainPhone.display}</a>.`, `गौशाला भ्रमण का समय जानने के लिए कॉल करें: <a href="tel:${o.mainPhone.tel}">${o.mainPhone.display}</a>।`));
+      if (has(s, ['contact', 'phone', 'address', 'email', 'whatsapp', 'ಸಂಪರ್ಕ', 'संपर्क', 'where', 'location'])) return bot(`📍 ${o.address}<br>📞 ${o.phones.map((p) => G.phoneHTML(p)).join(', ')}<br>✉️ <a href="mailto:${o.email}">${o.email}</a><br><a href="${o.waLink()}" target="_blank" rel="noopener" class="chat-wa">💬 WhatsApp</a>`);
+      if (has(s, ['program', 'training', 'couple', 'stress', 'tree', 'yoga', 'women', 'ಕಾರ್ಯಕ್ರಮಗಳು', 'कार्यक्रम'])) return bot(Tx('See all our <a href="programs.html">programs</a>: ', 'ನಮ್ಮ <a href="programs.html">ಕಾರ್ಯಕ್ರಮಗಳು</a>: ', 'हमारे <a href="programs.html">कार्यक्रम</a>: ') + G.DB.all('programs').map((p) => p.icon + ' ' + G.esc(G.tr(p.title))).join(', '));
       bot(Tx("I'm not sure about that one. I can help with events, donating, volunteering and our programs — or type “talk to admin” and our team will follow up.", 'ಇದರ ಬಗ್ಗೆ ಖಚಿತವಿಲ್ಲ. ಕಾರ್ಯಕ್ರಮಗಳು, ದೇಣಿಗೆ, ಸ್ವಯಂಸೇವೆ ಬಗ್ಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ — ಅಥವಾ “admin” ಎಂದು ಬರೆಯಿರಿ, ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.', 'इस बारे में पक्का नहीं। मैं आयोजन, दान, स्वयंसेवा में मदद कर सकता हूँ — या “admin” लिखें, हमारी टीम संपर्क करेगी।'));
       if (has(s, ['admin', 'human', 'support', 'agent', 'person', 'team'])) setTimeout(() => escalateForm(text), 500);
     }
@@ -278,8 +278,7 @@
     if (h) h.outerHTML = header();
     if (f) f.outerHTML = footer();
     const wrap = document.createElement('div');
-    const needTab = !G.Auth.current() && !['login', 'signup'].includes(document.body.dataset.page);
-    wrap.innerHTML = drawer() + chatShell() + (needTab ? `<a class="side-tab" href="login.html" aria-label="Login or Sign up"><span>🔑 ${G.t('nav.login')} / ${G.t('nav.signup')}</span></a>` : '') + '<div class="scroll-progress" id="scrollProgress"></div><button class="to-top" id="toTop" aria-label="Back to top">↑</button>';
+    wrap.innerHTML = drawer() + chatShell() + '<div class="scroll-progress" id="scrollProgress"></div><button class="to-top" id="toTop" aria-label="Back to top">↑</button>';
     document.body.append(...wrap.children);
     const sp = document.getElementById('scrollProgress'), tt = document.getElementById('toTop');
     const onScroll = () => { const h = document.documentElement.scrollHeight - innerHeight; sp.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%'; tt.classList.toggle('show', scrollY > 600); document.querySelector('.main-header') && document.querySelector('.main-header').classList.toggle('scrolled', scrollY > 30); };
