@@ -65,7 +65,7 @@ function Videos() {
   if (!current) return null;
   return (
     <div className="power-media" id="powerMedia">
-      <video id="powerVideo" ref={player} src={G.safeUrl(current.src, '') + '#t=0.6'} controls muted playsInline preload="metadata" />
+      <video id="powerVideo" ref={player} src={G.safeUrl(current.src, '') + '#t=0.6'} poster={G.posterFor(current.src) || undefined} controls playsInline preload={G.posterFor(current.src) ? 'none' : 'metadata'} />
       <div className="power-list" id="powerList">
         {videos.map((g, i) => <button type="button" key={g.id} className={i === index ? 'on' : ''} onClick={() => { setIndex(i); setWanted(true); if (i === index && player.current) player.current.play().catch(() => { }); }}>{'▶ ' + tr(g.title)}</button>)}
       </div>

@@ -5,12 +5,13 @@ import { A, go } from '../ui/nav.jsx';
 import { PageHero, Empty, publishedArticles } from '../ui/common.jsx';
 
 const ICONS = { environment: '🌍', yoga: '🧘', health: '🥗', women: '👩‍🌾', stories: '🌱' };
-const PHOTOS = { environment: ['about_sprout_hand', 'hero_scene', 'gal1', 'about_natural_sprout'], yoga: ['hero_yoga_women'], women: ['women_shg'], stories: ['gal2'] };
+const PHOTOS = { environment: ['about_sprout_hand', 'hero_scene', 'gal1', 'about_natural_sprout'], yoga: ['hero_yoga_women'], women: ['prog_women'], stories: ['gal2'] };
 const CATEGORIES = ['all', 'environment', 'yoga', 'health', 'women', 'stories'];
 
 function Cover({ a }) {
   const own = a.cover ? G.mediaUrl(a.cover) : '';
   if (own && own !== '#') return <img className="cover-img" src={own} alt="" loading="lazy" />;
+  if (a.id === 'balanced-plate') return <img className="cover-img" src="assets/balanced_plate.jpg" alt="" loading="lazy" />;
   const list = PHOTOS[a.category];
   if (!list) return ICONS[a.category] || '📰';
   const n = publishedArticles().filter((x) => x.category === a.category).findIndex((x) => x.id === a.id);

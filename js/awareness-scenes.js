@@ -13,7 +13,7 @@
   const MEADOW = 'assets/hero_meadow.jpg', YOGA = 'assets/hero_yoga_banner.jpg', PRODUCE = 'assets/prog_lifestyle.jpg', HANDS = 'assets/prog_values.jpg';
   const PLANTING = 'assets/gallery/gallery1.jpg', TEAM = 'assets/gallery/gallery2.jpg', PAIR = 'assets/gallery/gallery3.jpg';
   const FILM1 = 'assets/gallery/gallery_video1.mp4', FILM2 = 'assets/gallery/gallery_video2.mp4';
-  const SHG = 'assets/women_shg.jpg', SKILLS = 'assets/women_skills.jpg';
+  const WOMEN = 'assets/prog_women.jpg', PLATE = 'assets/balanced_plate.jpg';   // WOMEN is the programme's own picture
 
   G.awarenessScenes = {
     'only-one-earth': [pic(MEADOW, 70, 55, 1, 1.15), pic(MEADOW, 88, 30, 1.4, 2.1), draw('smog'), draw('cough'), draw('water'),
@@ -26,10 +26,10 @@
       draw('bins'), draw('bulb'), pic(TEAM, 50, 40), pic(MEADOW, 82, 55, 1.2, 1.8)],
     'yoga-for-beginners': [pic(YOGA, 55, 50, 1, 1.15), pic(YOGA, 11, 84, 1.5, 2.2), pic(YOGA, 20, 45, 1.2, 1.6), pic(YOGA, 38, 68, 1.5, 2),
       pic(YOGA, 58, 70, 1.4, 1.9), pic(YOGA, 56, 38, 1.5, 2), pic(YOGA, 56, 32, 2, 2.5), pic(YOGA, 72, 68, 1.4, 1.8), pic(YOGA, 55, 50, 1.4, 1)],
-    'balanced-plate': [pic(PRODUCE, 50, 50), draw('plate'), draw('plate', 'greens'), draw('plate', 'grain'), draw('plate', 'protein'),
-      pic(PRODUCE, 30, 65, 1.4, 1.9), draw('water'), pic(PRODUCE, 70, 40, 1.2, 1.6), draw('doctor')],
-    'women-shg-basics': [pic(SHG, 50, 45, 1, 1.15), pic(SHG, 50, 40, 1.15, 1.4), pic(SHG, 70, 82, 1.4, 2), pic(SHG, 50, 80, 1.3, 1.8),
-      draw('bank'), draw('bank'), pic(SKILLS, 50, 60), draw('bank'), pic(SHG, 50, 45, 1.3, 1)],
+    'balanced-plate': [pic(PLATE, 50, 50, 1, 1.08), pic(PLATE, 50, 50, 1.1, 1.25), pic(PLATE, 40, 52, 1.2, 1.7), pic(PLATE, 60, 30, 1.2, 1.8), pic(PLATE, 58, 72, 1.2, 1.8),
+      pic(PRODUCE, 30, 65, 1.4, 1.9), draw('water'), pic(PLATE, 50, 50, 1.3, 1), draw('doctor')],
+    'women-shg-basics': [pic(WOMEN, 50, 40, 1, 1.1), pic(WOMEN, 50, 45, 1.1, 1.35), pic(WOMEN, 20, 55, 1.2, 1.6), pic(WOMEN, 48, 60, 1.2, 1.6),
+      draw('bank'), draw('bank'), pic(WOMEN, 80, 45, 1.2, 1.5), draw('bank'), pic(WOMEN, 50, 45, 1.3, 1)],
     'our-mission-in-action': [film(FILM1), pic(TEAM, 50, 45), film(FILM2), pic(PLANTING, 40, 55),
       pic(HANDS, 52, 45), pic(PAIR, 45, 65), pic(PAIR, 40, 75, 1.4, 2), pic(PLANTING, 60, 40), film(FILM1)]
   };

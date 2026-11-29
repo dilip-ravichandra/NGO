@@ -45,7 +45,7 @@ export default function Program({ route }) {
               <div className="detail-media">
                 {media.photos.map((m) => <img key={m.src} src={m.src} alt={m.title} loading="lazy" />)}
                 {media.videos.map((m) => (m.file
-                  ? <video key={m.src} src={m.src + '#t=0.6'} controls preload="metadata" playsInline aria-label={m.title} />
+                  ? <video key={m.src} src={m.src + '#t=0.6'} poster={G.posterFor(m.src) || undefined} controls preload={G.posterFor(m.src) ? 'none' : 'metadata'} playsInline aria-label={m.title} />
                   : <a key={m.src} className="link-more" href={m.src} target="_blank" rel="noopener">▶ Watch video</a>))}
               </div>
             )}

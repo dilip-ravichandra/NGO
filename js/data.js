@@ -366,6 +366,9 @@
     nextSeq: (k) => { const s = load().settings; s[k] = (s[k] || 0) + 1; persist(); return s[k]; }
   };
 
+  /** the still picture for a gallery video that ships with the site ('' for uploads, which have none) */
+  GIGF.posterFor = (src) => (/^assets\/gallery\/[\w-]+\.mp4$/.test(src || '') ? src.replace(/mp4$/, 'jpg') : '');
+
   /* ---------- localisation helpers ---------- */
   GIGF.lang = () => localStorage.getItem('gigf_lang') || 'en';
   GIGF.tr = (field) => (field && (field[GIGF.lang()] || field.en)) || ''; // CMS field with English fallback
@@ -493,7 +496,7 @@
       if (r.ok) return j;
       const code = j.error_code || j.code || j.error || '', text = String(j.msg || j.error_description || j.message || '');
       const known = { invalid_credentials: 'Incorrect email or password.', email_not_confirmed: 'Please confirm your email first: open the message we sent you.', user_already_exists: 'This email is already registered. Please log in, or use “Forgot password”.', otp_expired: 'That code is wrong or has expired.', otp_disabled: 'No account uses this email. Please sign up first.', over_email_send_rate_limit: 'Too many emails for now. Please try again later.', over_request_rate_limit: 'Too many tries. Please wait a few minutes.', email_address_not_authorized: 'The mail service is not set up for this address yet.', provider_disabled: 'Google sign-in is not switched on yet.', weak_password: GIGF.PW_RULES_TEXT, same_password: 'Choose a password you have not used before.' };
-      if (/database error saving new user/i.test(text)) throw new Error('This mobile number is already registered. Please log in, or use a different number.');
+      if (/database error saving new user|profiles_phone_unique/i.test(text)) throw new Error('This mobile number is already registered. Please log in, or use a different number.');
       throw new Error(known[code] || text || 'Something went wrong. Please try again.');
     }
     async function enter(sess) {

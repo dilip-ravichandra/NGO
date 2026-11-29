@@ -73,7 +73,8 @@ html[data-bell="off"] .bell-wrap { display: none; }
 .prog-card .img::before { content: ''; position: absolute; inset: 0; -webkit-backdrop-filter: blur(14px) brightness(.85); backdrop-filter: blur(14px) brightness(.85); }
 .prog-card .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .prog-card .img { overflow: visible; }
-.prog-page .detail img.detail-img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+.prog-page .detail img.detail-img { width: auto; max-width: 100%; height: auto; max-height: 420px; object-fit: contain; margin-left: auto; margin-right: auto; }
+.detail-media img, .detail-media video { height: 320px; object-fit: contain; background: #0f1f16; }
 .prog-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 .aware-btn { white-space: normal; text-align: center; line-height: 1.3; }
 

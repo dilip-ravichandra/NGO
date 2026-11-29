@@ -92,7 +92,7 @@ function Lightbox({ items, start, close }) {
       <button type="button" className="lb-btn lb-prev" aria-label="Previous" onClick={() => step(-1)}>‹</button>
       <div className="lb-stage">
         {g.type === 'VIDEO'
-          ? <video key={g.id} src={G.mediaUrl(g.src)} controls autoPlay playsInline />
+          ? <video key={g.id} src={G.mediaUrl(g.src)} poster={G.posterFor(g.src) || undefined} controls autoPlay playsInline />
           : <img key={g.id} src={G.mediaUrl(g.src)} alt={tr(g.title)} />}
       </div>
       <button type="button" className="lb-btn lb-next" aria-label="Next" onClick={() => step(1)}>›</button>

@@ -101,7 +101,7 @@ export function EventDetail({ route }) {
               {e.status !== 'UPCOMING' ? <span className="chip gray">Completed</span> : <button type="button" className="btn btn-primary" data-reg={e.id} onClick={() => openRegister(e.id)}>{t('btn.register')}</button>}
             </article>
             <h3 style={{ margin: '30px 0 12px' }}>📸 Photos and videos from this event</h3>
-            {media.length ? <div className="detail-media">{media.map((m) => (m.type === 'VIDEO' ? <video key={m.id} src={G.mediaUrl(m.src) + '#t=0.6'} controls preload="metadata" playsInline /> : <img key={m.id} src={G.mediaUrl(m.src)} alt={tr(m.title)} loading="lazy" />))}</div> : <p style={{ color: '#6b7280' }}>No photos have been added for this event.</p>}
+            {media.length ? <div className="detail-media">{media.map((m) => (m.type === 'VIDEO' ? <video key={m.id} src={G.mediaUrl(m.src) + '#t=0.6'} poster={G.posterFor(m.src) || undefined} controls preload={G.posterFor(m.src) ? 'none' : 'metadata'} playsInline /> : <img key={m.id} src={G.mediaUrl(m.src)} alt={tr(m.title)} loading="lazy" />))}</div> : <p style={{ color: '#6b7280' }}>No photos have been added for this event.</p>}
           </>
         )}
       </div></section>

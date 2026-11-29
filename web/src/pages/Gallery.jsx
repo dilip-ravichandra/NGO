@@ -23,7 +23,7 @@ export default function Gallery() {
             <div key={g.id} className="m-item reveal" style={{ '--d': (i % 12) * 80 + 'ms' }} tabIndex={0} role="button" aria-label={tr(g.title)}
               onClick={() => lightbox.show(shown, i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lightbox.show(shown, i); } }}>
               {g.type === 'VIDEO'
-                ? <><video src={G.mediaUrl(g.src) + '#t=0.6'} preload="metadata" muted playsInline /><span className="m-play">▶</span></>
+                ? <><video src={G.mediaUrl(g.src) + '#t=0.6'} poster={G.posterFor(g.src) || undefined} preload={G.posterFor(g.src) ? 'none' : 'metadata'} muted playsInline /><span className="m-play">▶</span></>
                 : <img src={G.mediaUrl(g.src)} alt={tr(g.title)} loading="lazy" />}
               <span className="chip m-badge">{g.type === 'VIDEO' ? '🎬 Video' : '📷 Photo'}</span><div className="m-cap">{tr(g.title)}</div>
             </div>
